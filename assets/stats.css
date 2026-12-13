@@ -1,0 +1,42 @@
+main.stats{max-width:760px;margin:0 auto;padding:10px 12px 8px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chips button{flex:1 1 150px;padding:10px 12px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;font-size:14px;min-height:42px}
+.chips button.on{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+.bar{display:flex;align-items:center;gap:10px;margin:10px 0}
+.btn.alt{background:var(--card);color:var(--acc2);border:1px solid var(--acc)}
+button.btn{border:none;cursor:pointer}
+button.btn.alt{border:1px solid var(--acc)}
+.card2{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:10px 0}
+.card2 h2{font-size:16px;margin:0 0 8px}
+details.card2>summary{cursor:pointer;font-weight:600;min-height:28px}
+.dataline{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.dataline span{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:4px 9px;font-variant-numeric:tabular-nums}
+table.dt{display:block;max-width:100%;overflow-x:auto;border-collapse:collapse;margin:8px 0;font-variant-numeric:tabular-nums;font-size:14px}
+table.dt th,table.dt td{border:1px solid var(--line);padding:4px 7px;text-align:right}
+table.dt th{background:var(--bg);color:var(--mut);font-weight:600}
+.field{display:grid;grid-template-columns:1fr auto;gap:2px 8px;align-items:center;margin:9px 0}
+.field label{grid-column:1/-1;font-size:14px}
+.field label small{color:var(--mut)}
+.field input,.field select{font-size:16px;padding:9px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);min-width:0;width:100%}
+.field .mark{min-width:28px;text-align:center;font-size:20px}
+.field.ok input,.field.ok select{border-color:var(--ok);background:rgba(26,138,74,.1)}
+.field.bad input,.field.bad select{border-color:#c0392b;background:rgba(192,57,43,.1)}
+.field .ans{grid-column:1/-1;font-size:13px;color:var(--mut)}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.actions .btn{flex:1 1 140px;text-align:center}
+.score{margin-top:10px;font-weight:600}
+.step{margin:10px 0;padding:8px 10px;border-left:3px solid var(--acc);background:var(--bg);border-radius:0 8px 8px 0}
+.step h3{margin:0 0 4px;font-size:14px}
+.step p{margin:3px 0}
+.formula{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13.5px;overflow-x:auto;white-space:nowrap;padding:2px 0}
+.chartbox{position:relative;height:240px}
+.calcbox input{width:100%;font-size:16px;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.keys{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;margin:8px 0}
+.keys button{padding:9px 0;min-height:40px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;font-size:14px}
+.row2{display:flex;gap:6px;flex-wrap:wrap}
+.row2 .btn{flex:1 1 120px;text-align:center;font-size:13px;padding:8px 10px}
+.cout{font-size:20px;font-weight:600;margin:10px 0 4px;min-height:28px;word-break:break-all}
+.cout.err{color:#c0392b;font-size:14px}
+.chist{list-style:none;padding:0;margin:4px 0;font-size:13px;color:var(--mut)}
+.chist li{padding:3px 0;cursor:pointer;word-break:break-all}
+.tt{overflow-x:auto}

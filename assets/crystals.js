@@ -102,7 +102,7 @@
     model.setCrystData(p.a, p.b, p.c, p.al, p.be, p.ga);
     viewer.setClickable({}, true, onPick);
     applyStyle();
-    if (!keepView) { viewer.zoomTo(); viewer.rotate(25, 'y'); viewer.rotate(-18, 'x'); viewer.zoom(0.85); }
+    if (!keepView) { viewer.zoomTo(); viewer.rotate(25, 'y'); viewer.rotate(-18, 'x'); fitZoom(); }
     viewer.render();
     fillInfo(s, built);
     status(s.formula + ' · ' + built.atoms.length + ' атомов на экране');
@@ -157,6 +157,9 @@
     rd.readAsText(file);
   }
 
+  // 3Dmol держит постоянным вертикальный угол обзора: в узком окне (ширина < высоты) модель нужно уменьшать пропорционально ширине
+  function fitZoom() { var v = $('view'), a = v.clientWidth / Math.max(1, v.clientHeight); viewer.zoomTo(); viewer.zoom(0.9 * Math.min(1, a)); }
+  function refit() { fitZoom(); viewer.render(); }
   function bind() {
     $('sel').onchange = function () { show(this.value); };
     $('scale').oninput = function () { st.scale = +this.value; applyStyle(); writeUrl(); };
@@ -164,11 +167,11 @@
     $('cBonds').onchange = function () { st.bonds = this.checked; applyStyle(); writeUrl(); };
     $('cCell').onchange = function () { st.cell = this.checked; applyStyle(); writeUrl(); };
     $('cSpin').onchange = function () { st.spin = this.checked; viewer.spin(st.spin ? 'y' : false, 0.6); };
-    $('btnFit').onclick = function () { viewer.zoomTo(); viewer.zoom(0.85); viewer.render(); };
+    $('btnFit').onclick = refit;
     $('btnPanel').onclick = function () {
       var c = $('lay').classList.toggle('collapsed');
       this.setAttribute('aria-expanded', String(!c)); this.textContent = c ? '⚙ Панель' : '✕ Скрыть';
-      setTimeout(function () { viewer.resize(); viewer.render(); }, 30);
+      setTimeout(function () { viewer.resize(); refit(); }, 60);
     };
     $('file').onchange = function () { if (this.files[0]) openFile(this.files[0]); };
     $('btnBack').onclick = function () { show(st.s); };
@@ -176,13 +179,21 @@
       var u = location.href, b = this;
       (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(function () { b.textContent = 'Скопировано'; }, function () { prompt('Ссылка:', u); });
     };
-    if (window.ResizeObserver) new ResizeObserver(function () { viewer.resize(); viewer.render(); }).observe($('view'));
+    // при заметной смене размера (поворот телефона, окно) модель вписывается заново; мелкие сдвиги (адресная строка) — только перерисовка
+    if (window.ResizeObserver) {
+      var lw = 0, lh = 0;
+      new ResizeObserver(function (es) {
+        var r = es[0].contentRect, big = Math.abs(r.width - lw) > 60 || Math.abs(r.height - lh) > 120;
+        lw = r.width; lh = r.height; viewer.resize();
+        if (big) refit(); else viewer.render();
+      }).observe($('view'));
+    }
   }
 
   function init() {
     readUrl();
     var dark = matchMedia('(prefers-color-scheme: dark)').matches;
-    viewer = $3Dmol.createViewer($('view'), (window.gl3dConfig || Object)({ backgroundColor: dark ? '#10141c' : '#ffffff', antialias: true }));
+    viewer = window.crystalViewer = $3Dmol.createViewer($('view'), (window.gl3dConfig || Object)({ backgroundColor: dark ? '#10141c' : '#ffffff', antialias: true }));
     $('sel').innerHTML = db.structures.map(function (s) { return '<option value="' + s.id + '">' + esc(s.name) + ' — ' + s.formula + '</option>'; }).join('');
     $('scale').value = st.scale; $('nsc').value = st.n; $('cBonds').checked = st.bonds; $('cCell').checked = st.cell;
     var vals = Object.keys(ref.values).length, unv = Object.keys(ref.values).filter(function (k) { return !ref.values[k].verified; }).length;

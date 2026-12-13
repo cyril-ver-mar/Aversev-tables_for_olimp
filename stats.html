@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f2a44">
+<title>Статистика: тренажёр — справочник для олимпиад</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/stats.css">
+</head>
+<body>
+<header class="top"><a href="./" aria-label="К оглавлению">← Справочник</a><h1>Статистика: тренажёр</h1></header>
+<main class="stats">
+  <nav class="chips" id="tasks" aria-label="Тип задачи">
+    <button type="button" data-t="1" class="on">Параллельные определения</button>
+    <button type="button" data-t="2">Калибровочная прямая</button>
+  </nav>
+  <div class="bar"><button type="button" id="btnNew" class="btn">Новый набор</button><span class="hint" id="seedInfo"></span></div>
+
+  <section class="card2" id="task"></section>
+
+  <form id="form" class="card2" autocomplete="off" onsubmit="return false">
+    <h2>Ваши ответы</h2>
+    <div id="fields"></div>
+    <div class="actions"><button type="button" id="btnCheck" class="btn">Проверить</button><button type="button" id="btnSol" class="btn alt">Показать решение</button></div>
+    <div id="score" class="score" role="status"></div>
+  </form>
+
+  <section class="card2" id="solution" hidden></section>
+  <section class="card2"><h2 id="chTitle">График</h2><div class="chartbox"><canvas id="chart"></canvas></div><div class="hint" id="chNote"></div></section>
+
+  <details class="card2" id="tables"><summary>Таблицы критических значений (из справочника)</summary><div id="tablesBody"></div></details>
+  <details class="card2" id="calc" open><summary>Мини-калькулятор</summary>
+    <div class="calcbox">
+      <input type="text" id="cIn" inputmode="text" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="например: sd(14,52; 14,48; 14,55)" aria-label="Выражение">
+      <div class="keys" id="keys"></div>
+      <div class="row2"><button type="button" class="btn" id="cEq">= Посчитать</button><button type="button" class="btn alt" id="cData">Данные задачи → поле</button><button type="button" class="btn alt" id="cClr">Очистить</button></div>
+      <div id="cOut" class="cout" role="status"></div>
+      <ul id="cHist" class="chist"></ul>
+      <p class="hint">Числа можно писать с точкой или запятой; аргументы функций — через «;». Функции: sqrt, ln, log (десятичный), exp, abs, sum, mean, sd (с n−1), min, max, n, t(P; f), q(P; n), g(P; n) — критические значения из справочника; ans — прошлый результат.</p>
+    </div>
+  </details>
+</main>
+<footer class="foot">Числа в задачах случайные. Критические значения читаются из <a href="data/reference.json">data/reference.json</a>. Решение каждый раз показывается с подставленными числами. Ссылка с параметром <code>?seed=…</code> воспроизводит тот же набор.</footer>
+<script src="assets/vendor/chart.umd.js"></script>
+<script src="assets/site.js"></script>
+<script src="assets/stats.js"></script>
+</body>
+</html>

@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f2a44">
+<title>Буферные растворы — справочник для олимпиад</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/stats.css">
+<link rel="stylesheet" href="assets/buffer.css">
+</head>
+<body>
+<header class="top"><a href="./" aria-label="К оглавлению">← Справочник</a><h1>Буферные растворы</h1></header>
+<main class="stats">
+  <section class="card2"><h2>Состав буфера</h2>
+    <div class="kf"><label for="sys">Пара</label><select id="sys"></select></div>
+    <div class="kf" id="ownWrap" hidden><label for="own">Своё pK<sub>a</sub></label><input id="own" type="text" inputmode="decimal" value="4,74"></div>
+    <div class="row2"><div class="kf"><label for="Ca" id="la">Кислота, моль/л</label><input id="Ca" type="text" inputmode="decimal" value="0,1"></div>
+    <div class="kf"><label for="Cs" id="ls">Соль, моль/л</label><input id="Cs" type="text" inputmode="decimal" value="0,1"></div></div>
+    <div class="infoBox" id="res"></div></section>
+  <section class="card2"><h2>Буферная ёмкость β(pH)</h2><div class="chartbox tall"><canvas id="chart"></canvas></div><p class="hint" id="binfo"></p></section>
+  <section class="card2"><h2>Добавка сильной кислоты или щёлочи</h2>
+    <div class="row2"><div class="kf"><label for="what">Что добавляем</label><select id="what"><option value="acid">сильную кислоту</option><option value="base">сильную щёлочь</option></select></div>
+    <div class="kf"><label for="nadd">Количество, ммоль</label><input id="nadd" type="text" inputmode="decimal" value="1"></div></div>
+    <div class="kf"><label for="vol">Объём буфера, мл</label><input id="vol" type="text" inputmode="decimal" value="100"></div>
+    <div class="infoBox" id="ares"></div></section>
+  <section class="card2"><h2>Приготовить буфер</h2>
+    <div class="row2"><div class="kf"><label for="tpH">Целевой pH</label><input id="tpH" type="text" inputmode="decimal" value="5"></div>
+    <div class="kf"><label for="tC">Общая концентрация C, моль/л</label><input id="tC" type="text" inputmode="decimal" value="0,2"></div></div>
+    <div class="infoBox" id="pres"></div></section>
+  <details class="card2" id="theory"><summary>Как это считается</summary><div id="theoryBody" class="theory"><p class="hint">Загрузка…</p></div></details>
+</main>
+<footer class="foot">K<sub>a</sub> и K<sub>b</sub> — из памятки, <a href="data/reference.json">data/reference.json</a>. Расчёт без учёта коэффициентов активности.</footer>
+<script src="assets/vendor/chart.umd.js"></script>
+<script src="assets/site.js"></script>
+<script src="assets/titration.js"></script>
+<script src="assets/buffer.js"></script>
+</body>
+</html>

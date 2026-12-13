@@ -105,14 +105,14 @@
       var tv = axis === 'x' ? [a0, (a0 + a1) / 2, a1] : [a0, a1];
       for (var ti = 0; ti < tv.length; ti++) { var t = tv[ti];
         var u = -1 + 2 * (t - a0) / (a1 - a0), sp = label(fmt(t, 0), ink, 40);
-        if (axis === 'x') sp.position.set(u, -1.05, 1.3); else if (t !== a0) sp.position.set(-1.3, -1.05, u);
+        if (axis === 'x') sp.position.set(u, -1.05, 1.3); else if (t === a0) sp.position.set(-1.6, -1.12, -1.6); else sp.position.set(-1.5, -1.05, u + 0.08);
         G.add(sp);
       }
     }
     ticks('x'); ticks('y');
     var tx = label('lg C(L)', ink, 46); tx.position.set(0.55, -1.1, 1.5); G.add(tx);
     var ty = label('lg C(M)', ink, 46); ty.position.set(-1.55, -1.08, 0); G.add(ty);
-    for (var k = 0; k <= 2; k++) { var tz = label(fmt(zm * k / 2, 1), ink, 40); tz.position.set(-1.05, -1 + k, 1.22); G.add(tz); }
+    for (var k = 0; k <= 2; k++) { var tz = label(fmt(zm * k / 2, 1), ink, 40); if (k === 0) continue; tz.position.set(-1.22, -1 + k, 1.05); G.add(tz); }
     var tn = label($('zsel').value === 'nbar' ? 'n̄' : 'α', ink, 48); tn.position.set(-1.05, 1.22, 1.22); G.add(tn);
     // текущая точка
     var px = -1 + 2 * (ll - R.l0) / (R.l1 - R.l0), py = -1 + 2 * (lm - R.m0) / (R.m1 - R.m0);

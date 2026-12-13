@@ -22,12 +22,16 @@
     Cl2: ['Cl2(г)', 'Cl₂', 0, 2, 0, 0, 0], Clm: ['Cl-', 'Cl⁻', -1, 1, 0, 0, -1], HClO: ['HClO', 'HClO', 1, 1, 1, 1, 0], ClO: ['ClO-', 'ClO⁻', 1, 1, 1, 0, -1], ClO3: ['ClO3-', 'ClO₃⁻', 5, 1, 3, 0, -1], ClO4: ['ClO4-', 'ClO₄⁻', 7, 1, 4, 0, -1],
     N2: ['N2(г)', 'N₂', 0, 2, 0, 0, 0], NH4: ['NH4+', 'NH₄⁺', -3, 1, 0, 4, 1], NH3: ['NH3', 'NH₃', -3, 1, 0, 3, 0], HNO2: ['HNO2', 'HNO₂', 3, 1, 2, 1, 0], NO2: ['NO2-', 'NO₂⁻', 3, 1, 2, 0, -1], NO3: ['NO3-', 'NO₃⁻', 5, 1, 3, 0, -1],
     S: ['S', 'S', 0, 1, 0, 0, 0], H2S: ['H2S', 'H₂S', -2, 1, 0, 2, 0], HS: ['HS-', 'HS⁻', -2, 1, 0, 1, -1], H2SO3: ['H2SO3', 'H₂SO₃', 4, 1, 3, 2, 0], SO3: ['SO3 2-', 'SO₃²⁻', 4, 1, 3, 0, -2], HSO4: ['HSO4-', 'HSO₄⁻', 6, 1, 4, 1, -1], SO4: ['SO4 2-', 'SO₄²⁻', 6, 1, 4, 0, -2],
+    Br2: ['Br2', 'Br₂', 0, 2, 0, 0, 0], Brm: ['Br-', 'Br⁻', -1, 1, 0, 0, -1], HBrO: ['HBrO', 'HBrO', 1, 1, 1, 1, 0], BrO: ['BrO-', 'BrO⁻', 1, 1, 1, 0, -1], BrO3: ['BrO3-', 'BrO₃⁻', 5, 1, 3, 0, -1], BrO4: ['BrO4-', 'BrO₄⁻', 7, 1, 4, 0, -1],
+    I2: ['I2', 'I₂', 0, 2, 0, 0, 0], Im: ['I-', 'I⁻', -1, 1, 0, 0, -1], HIO: ['HIO', 'HIO', 1, 1, 1, 1, 0], IO: ['IO-', 'IO⁻', 1, 1, 1, 0, -1], IO3: ['IO3-', 'IO₃⁻', 5, 1, 3, 0, -1], IO4: ['IO4-', 'IO₄⁻', 7, 1, 4, 0, -1],
+    P: ['P', 'P', 0, 1, 0, 0, 0], PH3: ['PH3', 'PH₃', -3, 1, 0, 3, 0], H3PO2: ['H3PO2', 'H₃PO₂', 1, 1, 2, 3, 0], H2PO2: ['H2PO2-', 'H₂PO₂⁻', 1, 1, 2, 2, -1], H3PO3: ['H3PO3', 'H₃PO₃', 3, 1, 3, 3, 0], HPO3: ['HPO3 2-', 'HPO₃²⁻', 3, 1, 3, 1, -2], H3PO4: ['H3PO4', 'H₃PO₄', 5, 1, 4, 3, 0], PO4: ['PO4 3-', 'PO₄³⁻', 5, 1, 4, 0, -3],
+    V: ['V', 'V', 0, 1, 0, 0, 0], V2: ['V2+', 'V²⁺', 2, 1, 0, 0, 2], V3: ['V3+', 'V³⁺', 3, 1, 0, 0, 3], VOa: ['VO.2+', 'VO²⁺', 4, 1, 1, 0, 2], VO2: ['VO2+', 'VO₂⁺', 5, 1, 2, 0, 1], VO4: ['VO4 3-', 'VO₄³⁻', 5, 1, 4, 0, -3],
     O2: ['O2', 'O₂', 0, 2, 2, 0, 0], H2O2: ['H2O2', 'H₂O₂', -1, 2, 2, 2, 0], H2O: ['H2O', 'H₂O', -2, 1, 1, 2, 0]
   };
   // G особых видов, которых нет в pb.G: O2 и H2O (0 и ΔfG воды), H2O2 из E° памятки
   function G(sp) {
     var id = sp[0];
-    if (id === 'O2') return 0;
+    if (id === 'O2' || id === 'Br2' || id === 'I2' || id === 'P' || id === 'V') return 0;
     if (id === 'H2O') return V('thermo.G.H2O(ж)');
     if (id === 'H2O2') {
       // H2O2 + 2H+ + 2e ⇄ 2H2O: ΔG = −2FE; ключ E.04 кислая среда, иначе E.16 щёлочь: H2O2 + 2e ⇄ 2OH⁻
@@ -49,7 +53,11 @@
     { id: 'Cl', name: 'Хлор Cl', acid: ['ClO4', 'ClO3', 'HClO', 'Cl2', 'Clm'], base: ['ClO4', 'ClO3', 'ClO', 'Cl2', 'Clm'] },
     { id: 'N', name: 'Азот N', acid: ['NO3', 'HNO2', 'N2', 'NH4'], base: ['NO3', 'NO2', 'N2', 'NH3'] },
     { id: 'S', name: 'Сера S', acid: ['HSO4', 'H2SO3', 'S', 'H2S'], base: ['SO4', 'SO3', 'S', 'HS'] },
-    { id: 'O', name: 'Кислород O', acid: ['O2', 'H2O2', 'H2O'], base: ['O2', 'H2O2', 'H2O'] }
+    { id: 'O', name: 'Кислород O', acid: ['O2', 'H2O2', 'H2O'], base: ['O2', 'H2O2', 'H2O'] },
+    { id: 'Br', name: 'Бром Br', acid: ['BrO4', 'BrO3', 'HBrO', 'Br2', 'Brm'], base: ['BrO4', 'BrO3', 'BrO', 'Br2', 'Brm'] },
+    { id: 'I', name: 'Иод I', acid: ['IO4', 'IO3', 'HIO', 'I2', 'Im'], base: ['IO3', 'IO', 'I2', 'Im'] },
+    { id: 'P', name: 'Фосфор P', acid: ['H3PO4', 'H3PO3', 'H3PO2', 'P', 'PH3'], base: ['PO4', 'HPO3', 'H2PO2', 'P', 'PH3'] },
+    { id: 'V', name: 'Ванадий V', acid: ['VO2', 'VOa', 'V3', 'V2', 'V'], base: ['VO4', 'V'] }
   ];
   function elements() { return ELEMENTS.filter(function (e) { return chain(e.id, 'acid').length >= 2; }).map(function (e) { return { id: e.id, name: e.name }; }); }
   function elem(id) { for (var i = 0; i < ELEMENTS.length; i++) if (ELEMENTS[i].id === id) return ELEMENTS[i]; return null; }

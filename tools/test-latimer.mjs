@@ -10,7 +10,7 @@ const near = (a, b, t) => Math.abs(a - b) <= t;
 const idx = (d, lab) => d.chain.findIndex(c => c.label === lab);
 const disp = d => d.nodes.filter(n => n.disp).map(n => n.label);
 
-ok('элементы: ' + L.elements().map(e => e.id).join(', '), L.elements().length === 8);
+ok('элементы: ' + L.elements().map(e => e.id).join(', '), L.elements().length === 12);
 let d = L.diagram('Mn', 'acid');
 let r = L.between(d, idx(d, 'MnO₄⁻'), idx(d, 'Mn²⁺'));
 ok('Mn: E(MnO₄⁻/Mn²⁺) из ступеней = 1,51 В (памятка E.05)', near(r.E, ref.values['E.05'].value, 0.005) && r.n === 5, r.E.toFixed(3));

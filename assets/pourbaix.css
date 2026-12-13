@@ -7,3 +7,5 @@
 .tin{max-width:160px}
 .rx{font-weight:600}
 #toggles .chk{display:flex;gap:8px;align-items:flex-start;margin:6px 0;font-size:14px}
+.foot a,footer a{color:#1d4f9c}
+@media(prefers-color-scheme:dark){.foot a,footer a{color:var(--acc2)}}

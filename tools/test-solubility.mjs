@@ -10,7 +10,7 @@ const ok = (n, c, x = '') => { if (!c) bad++; console.log((c ? 'ok   ' : 'FAIL '
 const near = (a, b, t) => Math.abs(a - b) <= t * Math.abs(b);
 const e = x => Number(x).toExponential(3);
 
-ok('26 солей доступны', S.salts().length === 26, S.salts().length);
+ok('27 солей доступны (добавлен ZnS)', S.salts().length === 27, S.salts().length);
 let w = S.solubilityWater('CaF2');
 const caf = Math.cbrt(V('Ksp.CaF2') / 4);
 ok('CaF2 в воде: S = (Ksp/4)^(1/3) ≈ 2,04·10⁻⁴', near(w.S, caf, 0.02), e(w.S) + ' vs ' + e(caf));

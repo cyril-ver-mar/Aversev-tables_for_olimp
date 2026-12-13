@@ -1,0 +1,11 @@
+.chartbox.tall{height:300px}
+.kgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
+.kf label{display:block;font-size:13px;color:var(--muted,#5d6779);margin-bottom:2px}
+.kf input[type=text]{width:100%;box-sizing:border-box;font-size:16px;padding:7px;border:1px solid var(--line,#ccd3e0);border-radius:8px}
+.field select{width:100%;font-size:15px;padding:7px;border:1px solid var(--line,#ccd3e0);border-radius:8px;background:var(--bg,#fff)}
+.chks{display:flex;flex-wrap:wrap;gap:6px 12px;margin:6px 0}
+.chks label{font-size:14px}
+.tap{margin-top:8px;padding-top:6px;border-top:1px solid var(--line,#dde3ee)}
+.tap ul{padding-left:18px;margin:4px 0}
+.steps{font-size:13.5px;color:#3a4558;margin-top:4px}
+.ok{color:#1a8a4a}.no{color:#c0392b}

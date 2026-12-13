@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f2a44">
+<title>Растворимость и осаждение — справочник для олимпиад</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/stats.css">
+<link rel="stylesheet" href="assets/solubility.css">
+</head>
+<body>
+<header class="top"><a href="./" aria-label="К оглавлению">← Справочник</a><h1>Растворимость и осаждение</h1></header>
+<main class="stats">
+  <nav class="chips" id="modes" aria-label="Режим">
+    <button type="button" data-m="A" class="on">lg S от pH</button>
+    <button type="button" data-m="B">Избыток лиганда</button>
+    <button type="button" data-m="C">Дробное осаждение</button>
+  </nav>
+  <section class="card2" id="pan-A">
+    <div class="field"><label for="salt">Соль</label><select id="salt"></select></div>
+    <p class="hint">S — растворимость, моль формульных единиц на литр; pH задан буфером.</p>
+  </section>
+  <section class="card2" id="pan-B" hidden>
+    <div class="field"><label for="sysB">Система</label><select id="sysB"></select></div>
+  </section>
+  <section class="card2" id="pan-C" hidden>
+    <div class="field"><label for="cKind">Что осаждаем</label><select id="cKind"><option value="hal">галогениды ионами Ag⁺</option><option value="hyd">гидроксиды повышением pH</option><option value="sulf">сульфиды повышением pH</option></select></div>
+    <div id="cHal">
+      <div class="kgrid">
+        <div class="kf"><label><input type="checkbox" id="hCl" checked> Cl⁻, C</label><input id="cCl" type="text" inputmode="decimal" value="0,01"></div>
+        <div class="kf"><label><input type="checkbox" id="hBr" checked> Br⁻, C</label><input id="cBr" type="text" inputmode="decimal" value="0,01"></div>
+        <div class="kf"><label><input type="checkbox" id="hI"> I⁻, C</label><input id="cI" type="text" inputmode="decimal" value="0,01"></div>
+      </div>
+    </div>
+    <div id="cHyd" hidden>
+      <div class="chks" id="cHydList"></div>
+      <div class="kgrid">
+        <div class="kf"><label for="cM">C каждого иона, моль/л</label><input id="cM" type="text" inputmode="decimal" value="0,01"></div>
+        <div class="kf" id="h2sWrap" hidden><label for="cH2S">[H₂S], моль/л</label><input id="cH2S" type="text" inputmode="decimal" value="0,1"></div>
+      </div>
+    </div>
+  </section>
+  <section class="card2"><h2>График</h2><div class="chartbox tall"><canvas id="chart"></canvas></div><div class="infoBox" id="res"></div></section>
+  <details class="card2" id="theory"><summary>Как это считается</summary><div id="theoryBody" class="theory"><p class="hint">Загрузка…</p></div></details>
+</main>
+<footer class="foot">Ksp, Ka и Kнест — из памятки (<a href="data/reference.json">data/reference.json</a>); константы растворения амфотерных гидроксидов Al, Cr, Pb в щёлочи — табличные оценки, не сверены (ключи sol.*).</footer>
+<script src="assets/vendor/chart.umd.js"></script>
+<script src="assets/site.js"></script>
+<script src="assets/solubility.js"></script>
+</body>
+</html>

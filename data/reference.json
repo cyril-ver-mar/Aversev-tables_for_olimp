@@ -21,7 +21,8 @@
  "S-pub-phase": {"cite":"NIST Chemistry WebBook; IAPWS (вода, CO₂); Span R., Wagner W. (CO₂); справочные данные по фазовым диаграммам серы, углерода и сплавов Pb–Sn, Bi–Cd","url":"https://webbook.nist.gov","license":"опубликованные научные данные (факты)"},
  "S-pub-eq": {"cite":"NIST Chemistry WebBook; CRC Handbook of Chemistry and Physics; стандартные термодинамические величины при 298,15 K","url":"https://webbook.nist.gov","license":"опубликованные научные данные (факты)"},
  "S-iaea-lc": {"cite":"IAEA Nuclear Data Section, LiveChart of Nuclides (данные ENSDF/NUBASE2020)","url":"https://nds.iaea.org/relnsd/vcharthtml/VChartHTML.html","license":"данные МАГАТЭ для использования с указанием источника"},
- "S-pub-titr": {"cite":"Справочные таблицы: константы ЭДТА и комплексонатов, формальный потенциал Ce⁴⁺/Ce³⁺, интервалы перехода индикаторов","url":"","license":"фактические данные"}
+ "S-pub-titr": {"cite":"Справочные таблицы: константы ЭДТА и комплексонатов, формальный потенциал Ce⁴⁺/Ce³⁺, интервалы перехода индикаторов","url":"","license":"фактические данные"},
+ "S-pub-sol": {"cite": "Справочные таблицы: константы растворения амфотерных гидроксидов в щёлочи", "url": "", "license": "фактические данные"}
 },
 "values": {
  "r.Na+.VI": {"name":"Эффективный ионный радиус Na+, КЧ VI","value":1.02,"unit":"Å","source":"S-shannon","note":"Шеннон, 1976","verified":false},
@@ -1030,6 +1031,10 @@
  "tit.ind.btb": {"name":"Бромтимоловый синий: интервал перехода pH","value":[6,7.6],"unit":"","source":"S-pub-titr","note":"индикатор","verified":false},
  "tit.ind.pp": {"name":"Фенолфталеин: интервал перехода pH","value":[8.2,10],"unit":"","source":"S-pub-titr","note":"индикатор","verified":false},
  "tit.ind.ebt": {"name":"Эриохром чёрный T: интервал перехода pMg (ориентировочно)","value":[4.5,6.5],"unit":"","source":"S-pub-titr","note":"ориентировочно, проверить","verified":false},
- "tit.ind.ferroin": {"name":"Ферроин: интервал перехода E","value":[1,1.12],"unit":"В","source":"S-pub-titr","note":"ориентировочно, проверить","verified":false}
+ "tit.ind.ferroin": {"name":"Ферроин: интервал перехода E","value":[1,1.12],"unit":"В","source":"S-pub-titr","note":"ориентировочно, проверить","verified":false},
+ "sol.Al.Ks4": {"name": "Al(OH)₃(тв) + OH⁻ ⇄ Al(OH)₄⁻: Ks4 = [Al(OH)₄⁻]/[OH⁻]", "value": 1.0, "unit": "", "source": "S-pub-sol", "note": "табличное значение порядка 1 (аморфный/свежий гидроксид), проверить", "verified": false},
+ "sol.Cr.Ks4": {"name": "Cr(OH)₃(тв) + OH⁻ ⇄ Cr(OH)₄⁻: Ks4", "value": 0.01, "unit": "", "source": "S-pub-sol", "note": "оценка, проверить", "verified": false},
+ "sol.Pb.Ks3": {"name": "Pb(OH)₂(тв) + OH⁻ ⇄ Pb(OH)₃⁻: Ks3 = [Pb(OH)₃⁻]/[OH⁻]", "value": 0.05, "unit": "", "source": "S-pub-sol", "note": "оценка, проверить", "verified": false},
+ "sol.sep.crit": {"name": "Критерий разделения при дробном осаждении: доля оставшегося первого иона, %", "value": 0.1, "unit": "%", "source": "S-pub-sol", "note": "", "verified": false}
 }
 }

@@ -19,6 +19,54 @@
   function simon(id, T) { var Tt = v(id + '.Tt'); return vP(id + '.Pt') + vP(id + '.melt.a') * (Math.pow(T / Tt, v(id + '.melt.c')) - 1); }
   function simonT(id, P) { var Tt = v(id + '.Tt'); return Tt * Math.pow((P - vP(id + '.Pt')) / vP(id + '.melt.a') + 1, 1 / v(id + '.melt.c')); }
   function h2oMeltP(T) { var Tt = v('H2O.Tt'), r = T / Tt; return vP('H2O.Pt') * (1 - v('H2O.melt.a') * (1 - Math.pow(r, -3)) + v('H2O.melt.b') * (1 - Math.pow(r, 21.2))); }
+  // ---------- уточнённые кривые (T-21) ----------
+  function has(k) { return !!ref.values['ph.' + k]; }
+  // давление насыщенного пара: p = Pc·exp(Tc/T·Σ nᵢ·θ^tᵢ), вспомогательные уравнения Span–Wagner (CO₂) и Span et al. (N₂)
+  function vsat(id, T) {
+    var Tc = v(id + '.Tc'), Pc = vP(id + '.Pc'), th = 1 - T / Tc, s = 0;
+    for (var i = 1; has(id + '.vsat.n' + i); i++) s += v(id + '.vsat.n' + i) * Math.pow(th, v(id + '.vsat.t' + i));
+    return Pc * Math.exp(Tc / T * s);
+  }
+  // CO₂, сублимация (Span–Wagner, ур. 3.12): ln(P/Pt) = (Tt/T)·[a1·x + a2·x^1,9 + a3·x^2,9], x = 1 − T/Tt
+  function co2Sub(T) {
+    var Tt = v('CO2.Tt'), x = 1 - T / Tt;
+    return vP('CO2.Pt') * Math.exp(Tt / T * (v('CO2.subsw.a1') * x + v('CO2.subsw.a2') * Math.pow(x, 1.9) + v('CO2.subsw.a3') * Math.pow(x, 2.9)));
+  }
+  // CO₂, плавление (Span–Wagner, ур. 3.10): Pm/Pt = 1 + a1(T/Tt − 1) + a2(T/Tt − 1)²
+  function co2MeltP(T) { var Tt = v('CO2.Tt'), x = T / Tt - 1; return vP('CO2.Pt') * (1 + v('CO2.meltsw.a1') * x + v('CO2.meltsw.a2') * x * x); }
+  // N₂, плавление (Саймон, Span et al., ур. 7)
+  function n2MeltP(T) { var Tt = v('N2.Tt'); return vP('N2.Pt') * (1 + v('N2.meltsw.a') * (Math.pow(T / Tt, v('N2.meltsw.c')) - 1)); }
+  // N₂, сублимация (Fray, Schmitt 2009): ln(P/бар) = Σ cᵢ/Tⁱ; ветви β (выше 35 K) и α; отнормировано, чтобы в тройной точке было Pt
+  function n2SubRaw(T) {
+    var br = T < v('N2.subFS.Tab') ? 'a' : 'b', s = 0;
+    for (var i = 0; has('N2.subFS.' + br + i); i++) s += v('N2.subFS.' + br + i) / Math.pow(T, i);
+    return 1e5 * Math.exp(s);
+  }
+  function n2Sub(T) {
+    var Tt = v('N2.Tt'), k = vP('N2.Pt') / n2SubRaw(Tt), P = n2SubRaw(T) * k;
+    if (T < v('N2.subFS.Tab')) { var Ta = v('N2.subFS.Tab'); P *= n2SubRawB(Ta) / n2SubRawA(Ta); } // непрерывность на границе α–β
+    return P;
+  }
+  function n2SubRawB(T) { var s = 0; for (var i = 0; has('N2.subFS.b' + i); i++) s += v('N2.subFS.b' + i) / Math.pow(T, i); return 1e5 * Math.exp(s); }
+  function n2SubRawA(T) { var s = 0; for (var i = 0; has('N2.subFS.a' + i); i++) s += v('N2.subFS.a' + i) / Math.pow(T, i); return 1e5 * Math.exp(s); }
+  // I₂: сублимация — Антуан NIST/Stull (отнормирован на Pt в тройной точке); испарение — Антуан Sako и др. (отнормирован на Pt)
+  function i2SubRaw(T) { return 1e5 * Math.pow(10, v('I2.subAN.A') - v('I2.subAN.B') / (T + v('I2.subAN.C'))); }
+  function i2Sub(T) { return i2SubRaw(T) * vP('I2.Pt') / i2SubRaw(v('I2.Tt')); }
+  function i2VapRaw(T) { return v('I2.mmHg') * Math.pow(10, v('I2.vapAN.A') - v('I2.vapAN.B') / (T - 273.15 + v('I2.vapAN.C'))); }
+  function i2Vap(T) { return i2VapRaw(T) * vP('I2.Pt') / i2VapRaw(v('I2.Tt')); }
+  // H₂O: плавление льда III, V, VI (IAPWS 2011): π = 1 − a(1 − θ^t), θ = T/T0
+  function iceMeltP(nm, T) { var th = T / v('H2O.m' + nm + '.T0'); return vP('H2O.m' + nm + '.P0') * (1 - v('H2O.m' + nm + '.a') * (1 - Math.pow(th, v('H2O.m' + nm + '.t')))); }
+  function h2oMeltAll(T) { // давление плавления льда (I, III, V, VI) при температуре T; T задаётся вдоль кривой
+    return T;
+  }
+  function h2oMeltPofT(T) {
+    if (T >= v('H2O.mVI.T0')) return iceMeltP('VI', T);
+    if (T >= v('H2O.mV.T0')) return iceMeltP('V', T);
+    if (T >= v('H2O.mIII.T0')) return iceMeltP('III', T);
+    return h2oMeltP(T);
+  }
+  function invMelt(f, P, t0, t1) { return bisect(function (T) { return f(T) - P; }, t0, t1); }
+
   function bisect(f, a, b) { var fa = f(a), i, m; for (i = 0; i < 80; i++) { m = (a + b) / 2; var fm = f(m); if ((fm > 0) === (fa > 0)) { a = m; fa = fm; } else b = m; } return (a + b) / 2; }
 
   var SUB = {
@@ -36,11 +84,29 @@
       crit: function () { return { T: v('I2.Tc'), P: vP('I2.Pc') }; } }
   };
   // кривые: для обычных веществ (n: CO2, N2) и I2
-  function curveSub(id, T) { return id === 'I2' ? cc('I2.sub.A', 'I2.sub.B', T) : cc(id + '.sub.A', id + '.sub.B', T); }
-  function curveVap(id, T) { return id === 'I2' || id === 'CO2' || id === 'N2' ? cc(id + '.vap.A', id + '.vap.B', T) : wagner(id, T); }
+  function curveSub(id, T) {
+    if (id === 'CO2' && has('CO2.subsw.a1')) return co2Sub(T);
+    if (id === 'N2' && has('N2.subFS.b0')) return n2Sub(T);
+    if (id === 'I2' && has('I2.subAN.A')) return i2Sub(T);
+    return id === 'I2' ? cc('I2.sub.A', 'I2.sub.B', T) : cc(id + '.sub.A', id + '.sub.B', T);
+  }
+  function curveVap(id, T) {
+    if ((id === 'CO2' || id === 'N2') && has(id + '.vsat.n1')) return vsat(id, T);
+    if (id === 'I2' && has('I2.vapAN.A')) return i2Vap(T);
+    return id === 'I2' || id === 'CO2' || id === 'N2' ? cc(id + '.vap.A', id + '.vap.B', T) : wagner(id, T);
+  }
   function meltT(id, P) { // температура плавления при давлении P
-    if (id === 'H2O') { if (P <= vP('H2O.Pt')) return v('H2O.Tt'); if (P >= h2oMeltP(v('H2O.melt.Tmin'))) return v('H2O.melt.Tmin'); return bisect(function (T) { return h2oMeltP(T) - P; }, v('H2O.melt.Tmin') - 5, v('H2O.Tt') + 1); }
+    if (id === 'H2O') {
+      if (P <= vP('H2O.Pt')) return v('H2O.Tt');
+      if (!has('H2O.mIII.a')) { if (P >= h2oMeltP(v('H2O.melt.Tmin'))) return v('H2O.melt.Tmin'); return bisect(function (T) { return h2oMeltP(T) - P; }, v('H2O.melt.Tmin') - 5, v('H2O.Tt') + 1); }
+      if (P <= vP('H2O.mIII.P0')) return bisect(function (T) { return h2oMeltP(T) - P; }, v('H2O.melt.Tmin') - 5, v('H2O.Tt') + 1);
+      if (P <= vP('H2O.mV.P0')) return invMelt(function (T) { return iceMeltP('III', T); }, P, v('H2O.mIII.T0'), v('H2O.mV.T0'));
+      if (P <= vP('H2O.mVI.P0')) return invMelt(function (T) { return iceMeltP('V', T); }, P, v('H2O.mV.T0'), v('H2O.mVI.T0'));
+      return invMelt(function (T) { return iceMeltP('VI', T); }, P, v('H2O.mVI.T0'), v('H2O.mVI.Tmax') + 5);
+    }
     if (id === 'I2') return v('I2.Tt') + v('I2.melt.slope') * (P - vP('I2.Pt')) / 1e6;
+    if (id === 'CO2' && has('CO2.meltsw.a1')) return bisect(function (T) { return co2MeltP(T) - P; }, v('CO2.Tt') - 1, v('CO2.Tt') + 400);
+    if (id === 'N2' && has('N2.meltsw.a')) return v('N2.Tt') * Math.pow((P / vP('N2.Pt') - 1) / v('N2.meltsw.a') + 1, 1 / v('N2.meltsw.c'));
     return simonT(id, P);
   }
   // фаза в точке (T, P): 'solid' | 'liquid' | 'gas' | 'sc' ; для S: 'alpha','beta'
@@ -125,10 +191,18 @@
     }
     S = SUB[id];
     var Tt = v(id + '.Tt'), Pt = vP(id + '.Pt'), c = S.crit();
-    seg('твёрдое ⇄ газ (сублимация)', id === 'H2O' ? h2oSub : function (T) { return curveSub(id, T); }, S.T[0], Tt, id === 'H2O' ? 'формула Мёрфи–Купа' : 'ln(P/Па) = ' + f2(v(id + '.sub.A')) + ' − ' + f2(v(id + '.sub.B')) + '/T (Клапейрон–Клаузиус)');
-    seg('жидкость ⇄ газ (испарение)', id === 'H2O' ? function (T) { return wagner('H2O', T); } : function (T) { return curveVap(id, T); }, Tt, c.T, id === 'I2' || id === 'CO2' || id === 'N2' ? 'ln(P/Па) = ' + f2(v(id + '.vap.A')) + ' − ' + f2(v(id + '.vap.B')) + '/T (Клапейрон–Клаузиус)' : 'уравнение Вагнера');
-    if (id === 'H2O') seg('твёрдое ⇄ жидкость (плавление)', h2oMeltP, v('H2O.melt.Tmin'), Tt, 'уравнение IAPWS (наклон отрицательный)');
+    seg('твёрдое ⇄ газ (сублимация)', id === 'H2O' ? h2oSub : function (T) { return curveSub(id, T); }, S.T[0], Tt, id === 'H2O' ? 'формула Мёрфи–Купа' : id === 'CO2' ? 'уравнение Span–Wagner для сублимации' : id === 'N2' ? 'уравнение Fray–Schmitt (отнормировано на тройную точку)' : id === 'I2' ? 'уравнение Антуана (NIST, Stull; отнормировано на тройную точку)' : 'ln(P/Па) = ' + f2(v(id + '.sub.A')) + ' − ' + f2(v(id + '.sub.B')) + '/T (Клапейрон–Клаузиус)');
+    seg('жидкость ⇄ газ (испарение)', id === 'H2O' ? function (T) { return wagner('H2O', T); } : function (T) { return curveVap(id, T); }, Tt, c.T, id === 'CO2' || id === 'N2' ? 'вспомогательное уравнение для давления насыщенного пара (' + (id === 'CO2' ? 'Span–Wagner' : 'Span et al.') + ')' : id === 'I2' ? 'уравнение Антуана (Sako et al.; отнормировано на тройную точку)' : 'уравнение Вагнера');
+    if (id === 'H2O' && has('H2O.mIII.a')) {
+      seg('лёд I ⇄ жидкость (плавление)', h2oMeltP, bisect(function (T) { return h2oMeltP(T) - vP('H2O.mIII.P0'); }, v('H2O.mIII.T0') - 3, v('H2O.Tt')), Tt, 'уравнение IAPWS (наклон отрицательный)');
+      seg('лёд III ⇄ жидкость', function (T) { return iceMeltP('III', T); }, v('H2O.mIII.T0'), v('H2O.mV.T0'), 'уравнение IAPWS для льда III');
+      seg('лёд V ⇄ жидкость', function (T) { return iceMeltP('V', T); }, v('H2O.mV.T0'), v('H2O.mVI.T0'), 'уравнение IAPWS для льда V');
+      seg('лёд VI ⇄ жидкость', function (T) { return iceMeltP('VI', T); }, v('H2O.mVI.T0'), v('H2O.mVI.Tmax'), 'уравнение IAPWS для льда VI');
+    }
+    else if (id === 'H2O') seg('твёрдое ⇄ жидкость (плавление)', h2oMeltP, v('H2O.melt.Tmin'), Tt, 'уравнение IAPWS (наклон отрицательный)');
     else if (id === 'I2') segPT('твёрдое ⇄ жидкость (плавление)', function (P) { return meltT('I2', P); }, Pt, S.P[1], 'T ≈ ' + f2(Tt) + ' + ' + v('I2.melt.slope') + '·P (МПа)');
+    else if (id === 'CO2' && has('CO2.meltsw.a1')) seg('твёрдое ⇄ жидкость (плавление)', co2MeltP, Tt, bisect(function (T) { return co2MeltP(T) - S.P[1]; }, Tt, Tt + 400), 'уравнение Span–Wagner для кривой плавления');
+    else if (id === 'N2' && has('N2.meltsw.a')) seg('твёрдое ⇄ жидкость (плавление)', n2MeltP, Tt, meltT('N2', S.P[1]), 'уравнение Саймона (Span et al.)');
     else segPT('твёрдое ⇄ жидкость (плавление)', function (P) { return simonT(id, P); }, Pt, S.P[1], 'уравнение Саймона–Глатцеля');
     return out;
   }

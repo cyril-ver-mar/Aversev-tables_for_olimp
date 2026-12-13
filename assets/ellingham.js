@@ -57,13 +57,20 @@
         if (has('ell.' + k[0] + '.' + x[0]) && has('ell.' + k[1] + '.' + x[0])) out.push({ T: V('ell.' + k[0] + '.' + x[0]), dH: V('ell.' + k[1] + '.' + x[0]), kind: k[2], sym: x[0], coef: x[1] });
       });
     });
+    // T-21: переходы оксидов (плавление/кипение), ключи ell.Tm.<оксид>, ell.Hm.<оксид>; оксид — продукт, знак вклада обратный
+    L.p.forEach(function (x) {
+      if (x[2] !== 'ox') return;
+      [['Tm', 'Hm', 'плавление оксида'], ['Tb', 'Hb', 'кипение оксида']].forEach(function (k) {
+        if (has('ell.' + k[0] + '.' + x[0]) && has('ell.' + k[1] + '.' + x[0])) out.push({ T: V('ell.' + k[0] + '.' + x[0]), dH: V('ell.' + k[1] + '.' + x[0]), kind: k[2], sym: x[0], coef: x[1], ox: true });
+      });
+    });
     return out.sort(function (a, b) { return a.T - b.T; });
   }
   function dG(id, T) {
     var L = line(id), b = base(L), H = b.H, S = b.S;
     transitions(L).forEach(function (t) {
       if (T > t.T) { // металл перешёл в жидкость/газ: его H вырос на ν·ΔH, S на ν·ΔH/T → ΔH реакции уменьшился, ΔS уменьшился
-        H -= t.coef * t.dH; S -= t.coef * t.dH / t.T;
+        H -= (t.ox ? -1 : 1) * t.coef * t.dH; S -= (t.ox ? -1 : 1) * t.coef * t.dH / t.T;
       }
     });
     return H - T * S;

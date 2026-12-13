@@ -186,15 +186,20 @@
       out.push(step('1. Q-тест (P = 95 %)', '<p>Упорядоченный ряд: ' + q.sorted.map(function (v) { return d(v, 2); }).join('; ') + '. Подозрительное значение: <b>' + d(q.sus, 2) + '</b> (ближайшее ' + d(q.nb, 2) + ').</p>' + F('Q = |x<sub>сомн</sub> − x<sub>ближ</sub>| / (x<sub>max</sub> − x<sub>min</sub>) = ' + d(q.gap, 2) + ' / ' + d(q.range, 2) + ' = ' + d(q.q, 3)) +
         '<p>Q<sub>табл</sub>(P = 95 %, n = ' + t.n + ') = ' + d(q.qc, 3) + '. ' + (q.reject ? 'Q<sub>эксп</sub> &gt; Q<sub>табл</sub> → значение <b>исключаем</b> как выброс (один раз).' : 'Q<sub>эксп</sub> &lt; Q<sub>табл</sub> → выброса нет, <b>оставляем</b> все значения.') + '</p>'));
       out.push(step('2. Среднее', '<p>n = ' + sl.n + ': ' + sl.kept.map(function (v) { return d(v, 2); }).join('; ') + '</p>' + F('x̄ = Σx<sub>i</sub> / n = ' + d(sum(sl.kept), 2) + ' / ' + sl.n + ' = ' + d(sl.mean, 3) + ' мл')));
-      out.push(step('3. Стандартное отклонение', '<p>Отклонения (x<sub>i</sub> − x̄)²: ' + sl.kept.map(function (v) { return d((v - sl.mean) * (v - sl.mean), 5); }).join('; ') + '</p>' + F('s = √[ Σ(x<sub>i</sub> − x̄)² / (n − 1) ] = √[ ' + d(sum(sl.kept.map(function (v) { return (v - sl.mean) * (v - sl.mean); })), 5) + ' / ' + sl.f + ' ] = ' + d(sl.sd, 3) + ' мл')));
+      var sd2 = sl.kept.map(function (v) { return (v - sl.mean) * (v - sl.mean); }), sg = function (v, k) { return (v >= 0 ? '+' : '−') + fmt(Math.abs(v), k); };
+      out.push(step('3. Стандартное отклонение', '<p>Порядок: среднее → отклонения от него → квадраты отклонений → сумма → формула.</p><div class="tw"><table class="dt calc"><tr><th>i</th><th>x<sub>i</sub></th><th>x<sub>i</sub> − x̄</th><th>(x<sub>i</sub> − x̄)²</th></tr>' + sl.kept.map(function (v, i) { return '<tr><td>' + (i + 1) + '</td><td>' + d(v, 2) + '</td><td>' + sg(v - sl.mean, 3) + '</td><td>' + d(sd2[i], 6) + '</td></tr>'; }).join('') + '<tr class="sum"><th>Σ</th><th>' + d(sum(sl.kept), 2) + '</th><th>' + d(sum(sl.kept.map(function (v) { return v - sl.mean; })), 3) + '</th><th>' + d(sum(sd2), 6) + '</th></tr></table></div>' +
+        '<p>x̄ = ' + d(sl.mean, 3) + ' мл (см. шаг 2). Сумма отклонений ≈ 0 — проверка вычислений.</p>' + F('s = √[ Σ(x<sub>i</sub> − x̄)² / (n − 1) ] = √[ ' + d(sum(sd2), 6) + ' / ' + sl.f + ' ] = ' + d(sl.sd, 3) + ' мл')));
       out.push(step('4. RSD', F('RSD = s / x̄ · 100 % = ' + d(sl.sd, 3) + ' / ' + d(sl.mean, 3) + ' · 100 % = ' + d(sl.rsd, 2) + ' %')));
       out.push(step('5. Доверительный интервал (P = ' + P + ' %)', '<p>Число степеней свободы f = n − 1 = ' + sl.f + '. По таблице t(P = ' + P + ' %, f = ' + sl.f + ') = <b>' + d(sl.tc.v, 3) + '</b>' + (String(sl.tc.df) !== String(sl.f) ? ' (взято для f = ' + (sl.tc.df === 'inf' ? '∞' : sl.tc.df) + ')' : '') + '.</p>' + F('Δx = t · s / √n = ' + d(sl.tc.v, 3) + ' · ' + d(sl.sd, 3) + ' / √' + sl.n + ' = ' + d(sl.delta, 3) + ' мл') + '<p>Результат: x̄ = ' + d(sl.mean, 2) + ' ± ' + d(sl.delta, 2) + ' мл (P = ' + P + ' %, n = ' + sl.n + ').</p>'));
       out.push(step('6. Концентрация HCl', F('c = x̄ · c(NaOH) / V(аликвоты) = ' + d(sl.mean, 3) + ' · ' + d(t.cT, 4) + ' / ' + d(t.Va, 2) + ' = ' + d(sl.c, 4) + ' моль/л') + '<p>Δc = ' + d(sl.dc, 4) + ' моль/л → c = ' + d(sl.c, 4) + ' ± ' + d(sl.dc, 4) + ' моль/л.</p>'));
     } else {
       var r = solveCalib(t), n = r.n, d2 = function (v, k) { return fmt(v, k); };
-      out.push(step('1. Суммы', '<table class="dt"><tr><th>c</th><th>A</th><th>c²</th><th>c·A</th></tr>' + t.x.map(function (c, i) { return '<tr><td>' + d2(c, 2) + '</td><td>' + d2(t.y[i], 3) + '</td><td>' + d2(c * c, 3) + '</td><td>' + d2(c * t.y[i], 4) + '</td></tr>'; }).join('') + '<tr><th>Σ</th><th>' + d2(r.sy, 3) + '</th><th>' + d2(r.sxx, 3) + '</th><th>' + d2(r.sxy, 4) + '</th></tr></table><p>n = ' + n + ', Σc = ' + d2(r.sx, 2) + '.</p>'));
-      out.push(step('2. Наклон и свободный член', F('a = (n·Σ(cA) − Σc·ΣA) / (n·Σc² − (Σc)²) = (' + n + '·' + d2(r.sxy, 4) + ' − ' + d2(r.sx, 2) + '·' + d2(r.sy, 3) + ') / (' + n + '·' + d2(r.sxx, 3) + ' − ' + d2(r.sx * r.sx, 3) + ') = ' + d2(r.a, 4)) + F('b = (ΣA − a·Σc) / n = (' + d2(r.sy, 3) + ' − ' + d2(r.a, 4) + '·' + d2(r.sx, 2) + ') / ' + n + ' = ' + d2(r.b, 4))));
-      out.push(step('3. R²', F('R² = [n·Σ(cA) − Σc·ΣA]² / ([n·Σc² − (Σc)²]·[n·ΣA² − (ΣA)²]) = ' + d2(r.r2, 4))));
+var xm2 = mean(t.x), ym2 = mean(t.y), dx = t.x.map(function (v) { return v - xm2; }), dy = t.y.map(function (v) { return v - ym2; }), sg2 = function (v, k) { return (v >= 0 ? '+' : '−') + fmt(Math.abs(v), k); };
+      var sdx2 = sum(dx.map(function (v) { return v * v; })), sdy2 = sum(dy.map(function (v) { return v * v; })), sdxy = sum(dx.map(function (v, i) { return v * dy[i]; }));
+      out.push(step('1. Таблица расчёта', '<p>Порядок: средние x̄ и ȳ → отклонения от них → квадраты и произведения → суммы → формулы.</p><div class="tw"><table class="dt calc"><tr><th>i</th><th>x<sub>i</sub> (c)</th><th>x<sub>i</sub> − x̄</th><th>(x<sub>i</sub> − x̄)²</th><th>y<sub>i</sub> (A)</th><th>y<sub>i</sub> − ȳ</th><th>(x<sub>i</sub> − x̄)(y<sub>i</sub> − ȳ)</th></tr>' + t.x.map(function (c, i) { return '<tr><td>' + (i + 1) + '</td><td>' + d2(c, 2) + '</td><td>' + sg2(dx[i], 3) + '</td><td>' + d2(dx[i] * dx[i], 4) + '</td><td>' + d2(t.y[i], 3) + '</td><td>' + sg2(dy[i], 4) + '</td><td>' + sg2(dx[i] * dy[i], 5) + '</td></tr>'; }).join('') + '<tr class="sum"><th>Σ</th><th>' + d2(r.sx, 2) + '</th><th>' + d2(sum(dx), 3) + '</th><th>' + d2(sdx2, 4) + '</th><th>' + d2(r.sy, 3) + '</th><th>' + d2(sum(dy), 4) + '</th><th>' + d2(sdxy, 5) + '</th></tr></table></div>' +
+        '<p>n = ' + n + '; x̄ = Σx<sub>i</sub> / n = ' + d2(r.sx, 2) + ' / ' + n + ' = <b>' + d2(xm2, 3) + '</b>; ȳ = Σy<sub>i</sub> / n = ' + d2(r.sy, 3) + ' / ' + n + ' = <b>' + d2(ym2, 4) + '</b>. Суммы отклонений ≈ 0 — проверка.</p>'));
+      out.push(step('2. Наклон и свободный член', F('a = Σ(x<sub>i</sub> − x̄)(y<sub>i</sub> − ȳ) / Σ(x<sub>i</sub> − x̄)² = ' + d2(sdxy, 5) + ' / ' + d2(sdx2, 4) + ' = ' + d2(r.a, 4)) + F('b = ȳ − a·x̄ = ' + d2(ym2, 4) + ' − ' + d2(r.a, 4) + '·' + d2(xm2, 3) + ' = ' + d2(r.b, 4)) + '<p>Прямая проходит через точку (x̄, ȳ).</p>'));
+      out.push(step('3. R²', F('R² = [Σ(x<sub>i</sub> − x̄)(y<sub>i</sub> − ȳ)]² / [Σ(x<sub>i</sub> − x̄)² · Σ(y<sub>i</sub> − ȳ)²] = ' + d2(sdxy, 5) + '² / (' + d2(sdx2, 4) + ' · ' + d2(sdy2, 6) + ') = ' + d2(r.r2, 4))));
       out.push(step('4. Концентрация пробы', F('c(x) = (A(x) − b) / a = (' + d2(t.Ax, 3) + ' − ' + d2(r.b, 4) + ') / ' + d2(r.a, 4) + ' = ' + d2(r.cx, 3) + ' мг/л') + '<p>Проба лежит ' + (t.Ax >= Math.min.apply(null, t.y) && t.Ax <= Math.max.apply(null, t.y) ? 'внутри' : '<b>вне</b>') + ' диапазона градуировки — результат ' + (t.Ax <= Math.max.apply(null, t.y) ? 'надёжен' : 'экстраполяция, ненадёжен') + '.</p>'));
     }
     $('solution').innerHTML = '<h2>Решение</h2>' + out.join(''); $('solution').hidden = false; solved = true; drawChart(true);
@@ -255,8 +260,64 @@
   }
   function ins(txt) { var el = $('cIn'), a = el.selectionStart == null ? el.value.length : el.selectionStart, b = el.selectionEnd == null ? a : el.selectionEnd; el.value = el.value.slice(0, a) + txt + el.value.slice(b); el.focus(); var p = a + txt.length; try { el.setSelectionRange(p, p); } catch (e) { /* ничего */ } }
 
+
+  // ---------- теория: небольшой Markdown (заголовки, абзацы, списки, таблицы, **жирный**, код, $формулы$) ----------
+  function mathHtml(t) {
+    function grp(x, i) { var d = 0, j = i; for (; j < x.length; j++) { if (x[j] === '{') d++; else if (x[j] === '}') { d--; if (!d) break; } } return [x.slice(i + 1, j), j + 1]; }
+    function arg(x, i) { if (x[i] === '{') return grp(x, i); return [x[i] || '', i + 1]; }
+    function conv(x) {
+      var o = '', i = 0;
+      while (i < x.length) {
+        var c = x[i];
+        if (c === '\\') {
+          var m = /^\\([a-zA-Z]+|[,;! %])/.exec(x.slice(i)); if (!m) { o += c; i++; continue; }
+          var cmd = m[1]; i += m[0].length;
+          if (cmd === 'frac') { var A = arg(x, i), B = arg(x, A[1]); o += '<span class="fr"><span>' + conv(A[0]) + '</span><span>' + conv(B[0]) + '</span></span>'; i = B[1]; }
+          else if (cmd === 'sqrt') { var R = arg(x, i); o += '<span class="sq">√<span class="sqb">' + conv(R[0]) + '</span></span>'; i = R[1]; }
+          else if (cmd === 'text' || cmd === 'mathrm') { var T = arg(x, i); o += html(T[0]); i = T[1]; }
+          else if (cmd === 'bar') { var Bb = arg(x, i); o += '<span class="ov">' + conv(Bb[0]) + '</span>'; i = Bb[1]; }
+          else { o += { cdot: '·', times: '×', pm: '±', sum: 'Σ', mu: 'μ', ldots: '…', quad: '&ensp;&ensp;', ',': ',', ';': ' ', ' ': ' ', '!': '' }[cmd] || html(cmd); }
+          continue;
+        }
+        if (c === '^' || c === '_') { var g = arg(x, i + 1); o += (c === '^' ? '<sup>' : '<sub>') + conv(g[0]) + (c === '^' ? '</sup>' : '</sub>'); i = g[1]; continue; }
+        if (c === '{' || c === '}') { i++; continue; }
+        if (c === '-') { o += '−'; i++; continue; }
+        o += html(c); i++;
+      }
+      return o;
+    }
+    return conv(t);
+  }
+  function inline(t) {
+    var parts = String(t).replace(/\$\$/g, '$').split(/(\$[^$]*\$)/), o = '';
+    parts.forEach(function (p) {
+      if (p.length > 1 && p[0] === '$' && p[p.length - 1] === '$') { o += '<span class="mth">' + mathHtml(p.slice(1, -1)) + '</span>'; return; }
+      o += html(p).replace(/\x60([^\x60]+)\x60/g, '<code>$1</code>').replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>');
+    });
+    return o;
+  }
+  function mdToHtml(src) {
+    var L = String(src).replace(/\r/g, '').split('\n'), o = '', i = 0, para = [];
+    function flush() { if (para.length) { o += '<p>' + inline(para.join(' ')) + '</p>'; para = []; } }
+    var cells = function (l) { return l.replace(/^\||\|$/g, '').split('|').map(function (c) { return c.trim(); }); };
+    while (i < L.length) {
+      var l = L[i], m;
+      if (!l.trim()) { flush(); i++; continue; }
+      if ((m = /^(#{1,4})\s+(.*)$/.exec(l))) { flush(); var lv = m[1].length + 1; o += '<h' + lv + '>' + inline(m[2]) + '</h' + lv + '>'; i++; continue; }
+      if (/^\s*\|/.test(l) && i + 1 < L.length && /^\s*\|?\s*:?-+/.test(L[i + 1])) {
+        flush(); var hd = cells(l.trim()); i += 2; var rows = [];
+        while (i < L.length && /^\s*\|/.test(L[i])) { rows.push(cells(L[i].trim())); i++; }
+        o += '<div class="tw"><table class="dt"><tr>' + hd.map(function (c) { return '<th>' + inline(c) + '</th>'; }).join('') + '</tr>' + rows.map(function (r) { return '<tr>' + r.map(function (c, k) { return (k === 0 ? '<th>' : '<td>') + inline(c) + (k === 0 ? '</th>' : '</td>'); }).join('') + '</tr>'; }).join('') + '</table></div>'; continue;
+      }
+      if (/^\s*[-*]\s+/.test(l)) { flush(); o += '<ul>'; while (i < L.length && /^\s*[-*]\s+/.test(L[i])) { o += '<li>' + inline(L[i].replace(/^\s*[-*]\s+/, '')) + '</li>'; i++; } o += '</ul>'; continue; }
+      if (/^\s*\d+\.\s+/.test(l)) { flush(); o += '<ol>'; while (i < L.length && /^\s*\d+\.\s+/.test(L[i])) { o += '<li>' + inline(L[i].replace(/^\s*\d+\.\s+/, '')) + '</li>'; i++; } o += '</ol>'; continue; }
+      para.push(l.trim()); i++;
+    }
+    flush(); return o;
+  }
   function init() {
     $('tablesBody').innerHTML = tablesHtml();
+    fetch('content/stats-theory.md' + (SITE.ver ? '?v=' + SITE.ver : '')).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); }).then(function (t) { $('theoryBody').innerHTML = mdToHtml(t); }).catch(function (e) { $('theoryBody').innerHTML = '<p class="hint">Не удалось загрузить теорию: ' + html(e.message) + '</p>'; });
     $('keys').innerHTML = ['(', ')', '+', '−', '×', '÷', '^', '√(', ';', 'ln(', 'mean(', 'sd(', 't(', 'q(', 'ans', 'π', 'e', 'exp('].map(function (k) { return '<button type="button" data-k="' + k + '">' + k + '</button>'; }).join('');
     $('keys').onclick = function (e) { var k = e.target.getAttribute && e.target.getAttribute('data-k'); if (k) ins(k === 'π' ? 'pi' : k); };
     $('cEq').onclick = doCalc; $('cClr').onclick = function () { $('cIn').value = ''; $('cOut').textContent = ''; $('cIn').focus(); };

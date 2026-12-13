@@ -40,3 +40,17 @@ table.dt th{background:var(--bg);color:var(--mut);font-weight:600}
 .chist{list-style:none;padding:0;margin:4px 0;font-size:13px;color:var(--mut)}
 .chist li{padding:3px 0;cursor:pointer;word-break:break-all}
 .tt{overflow-x:auto}
+
+.tw{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+.tw table.dt{display:table;max-width:none;margin:6px 0}
+table.calc{font-size:13.5px;white-space:nowrap}
+table.calc tr.sum th,table.calc tr.sum td{background:var(--bg);font-weight:700}
+.theory h2{font-size:17px;margin:4px 0 6px}.theory h3{font-size:15px;margin:12px 0 4px}
+.theory p,.theory li{margin:4px 0;line-height:1.5}.theory ul,.theory ol{padding-left:20px;margin:4px 0}
+.mth{font-family:"Times New Roman",Times,serif;font-style:italic;white-space:nowrap}
+.mth sub,.mth sup,.mth .fr,.mth .sq{font-style:normal}
+.mth .fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 2px;font-size:.92em}
+.mth .fr>span:first-child{border-bottom:1px solid currentColor;padding:0 3px}
+.mth .fr>span:last-child{padding:0 3px}
+.mth .sqb{border-top:1px solid currentColor;padding:0 2px}
+.mth .ov{text-decoration:overline}

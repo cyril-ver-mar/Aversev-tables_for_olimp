@@ -35,11 +35,24 @@
     <div id="forms" class="forms"></div>
     <p class="hint">Тяните курсор по графику или двигайте ползунок. В режиме «по общим концентрациям» ползунок задаёт C(L), а свободный [L] находится из баланса масс.</p>
   </section>
+  <details class="card2" id="sec3d" open><summary>3D: доли форм от общих концентраций C(L) и C(M)</summary>
+    <p class="hint">Система — та же, что выбрана выше. Поверхность: ось X — lg C(L), ось Y — lg C(M), высота — доля выбранной формы или n̄. Свободный [L] находится из точного баланса масс. Вращение — одним пальцем или мышью, масштаб — щипком или колесом.</p>
+    <div class="kf3"><label for="zsel">Что по высоте</label><select id="zsel"></select></div>
+    <div class="c3wrap"><canvas id="c3d" aria-label="3D-поверхность долей комплексных форм"></canvas></div>
+    <div class="c3btn"><button type="button" class="mini" id="rotL" aria-label="Повернуть влево">↺</button> <button type="button" class="mini" id="rotR" aria-label="Повернуть вправо">↻</button> <button type="button" class="mini" id="resetV">исходный вид</button> <span class="hint" id="c3note"></span></div>
+    <div class="phrow"><label for="lgL3r">lg C(L)</label><input type="range" id="lgL3r" min="-6" max="1" step="0.05" value="-2"><input id="lgL3" class="nin" type="text" inputmode="decimal" value="-2" aria-label="lg C(L), числом"></div>
+    <div class="phrow"><label for="lgM3r">lg C(M)</label><input type="range" id="lgM3r" min="-6" max="0" step="0.05" value="-2"><input id="lgM3" class="nin" type="text" inputmode="decimal" value="-2" aria-label="lg C(M), числом"></div>
+    <div class="infoBox" id="r3"></div>
+    <details id="stack"><summary>Доли форм стопкой от lg[L] свободного</summary><div class="chartbox"><canvas id="chart2"></canvas></div></details>
+    <details id="th3d"><summary>Как строится 3D-график</summary><div id="theory3d" class="theory"></div></details>
+  </details>
   <details class="card2" id="theory"><summary>Как это считается</summary><div id="theoryBody" class="theory"><p class="hint">Загрузка…</p></div></details>
 </main>
 <footer class="foot">Константы лежат в <a href="data/reference.json">data/reference.json</a>. Kнест взяты из памяток авторов, ступенчатые K — из опубликованных таблиц; пока не сверены.</footer>
+<script type="importmap">{"imports":{"three":"./assets/vendor/three/build/three.module.min.js"}}</script>
 <script src="assets/vendor/chart.umd.js"></script>
 <script src="assets/site.js"></script>
 <script src="assets/complexes.js"></script>
+<script src="assets/complexes3d.js"></script>
 </body>
 </html>

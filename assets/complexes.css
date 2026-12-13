@@ -3,3 +3,20 @@
 .rowb input,.rowb select{font-size:16px;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);min-width:0;flex:1 1 90px}
 .chips{margin-top:8px}
 .warn{color:#b45309}
+.c3wrap{width:100%;margin-top:6px}
+#c3d{width:100%;display:block}
+.kf3{margin-top:6px}.kf3 label{display:block;font-size:13px;color:var(--mut);margin-bottom:2px}
+.kf3 select{width:100%;font-size:15px;padding:7px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+.c3btn{margin:4px 0 8px}
+.mini{font-size:13px;padding:3px 9px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
+.nin{width:64px;font-size:15px;padding:4px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+.f3{overflow-x:auto}.f3 table{border-collapse:collapse;font-size:14px;margin-top:4px}
+.f3 th,.f3 td{border-bottom:1px solid var(--line);padding:2px 10px 2px 0;text-align:left}
+#sec3d summary,#stack summary,#th3d summary{cursor:pointer;font-weight:600}
+#stack,#th3d{margin-top:8px}
+#stack .chartbox{height:300px;margin-top:6px}
+.hint,label{color:var(--mut)}
+.warn{color:#8a3f06}
+@media(prefers-color-scheme:dark){.warn{color:#ffb870}.chips button.on{background:#8fb4ff;border-color:#8fb4ff;color:#0b0f18}.foot a,footer a{color:var(--acc2)}}
+.foot a,footer a{color:#1d4f9c}
+@media(prefers-color-scheme:dark){.foot a,footer a{color:var(--acc2)}}

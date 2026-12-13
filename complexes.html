@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f2a44">
+<title>Комплексы: распределение форм — справочник для олимпиад</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/stats.css">
+<link rel="stylesheet" href="assets/alpha.css">
+<link rel="stylesheet" href="assets/complexes.css">
+</head>
+<body>
+<header class="top"><a href="./" aria-label="К оглавлению">← Справочник</a><h1>Комплексы: формы</h1></header>
+<main class="stats">
+  <section class="card2">
+    <div class="field"><label for="sys">Система металл – лиганд</label><select id="sys"></select></div>
+    <div id="customBox" hidden>
+      <div class="field"><label for="customKind">Что вводим</label><select id="customKind"><option value="lgk">lg ступенчатых K (устойчивости)</option><option value="kd">ступенчатые Kнест</option></select></div>
+      <div class="field"><label for="customK">Значения по ступеням через «;» (1–6 ступеней)</label><input id="customK" type="text" value="4,31; 3,67; 3,04; 2,30" placeholder="например: 4,31; 3,67; 3,04; 2,30"></div>
+    </div>
+    <div class="infoBox" id="info"></div>
+    <div class="chips" id="modes"><button type="button" data-m="a" class="on">Доли от [L] свободного</button><button type="button" data-m="b">По общим концентрациям</button></div>
+  </section>
+  <section class="card2">
+    <div class="chartbox tall"><canvas id="chart"></canvas></div>
+    <div id="modeA" class="rowb"><label for="xAxis">Ось X</label><select id="xAxis"><option value="pL">pL = −lg[L]</option><option value="lgL">lg[L]</option></select></div>
+    <div id="modeB" hidden>
+      <div class="rowb"><label for="cmIn">C(M), моль/л</label><input id="cmIn" type="text" inputmode="decimal" value="0.01"><label for="clIn">C(L), моль/л</label><input id="clIn" type="text" inputmode="decimal" value="0.04"></div>
+    </div>
+    <div class="phrow"><label for="curRange" id="curLabel">pL</label><input type="range" id="curRange" min="0" max="14" step="0.01" value="3"><output id="curOut">3,00</output></div>
+    <label class="chk"><input type="checkbox" id="logY"> логарифмическая шкала α</label>
+    <div id="dom" class="infoBox"></div>
+    <div id="forms" class="forms"></div>
+    <p class="hint">Тяните курсор по графику или двигайте ползунок. В режиме «по общим концентрациям» ползунок задаёт C(L), а свободный [L] находится из баланса масс.</p>
+  </section>
+  <details class="card2" id="theory"><summary>Как это считается</summary><div id="theoryBody" class="theory"><p class="hint">Загрузка…</p></div></details>
+</main>
+<footer class="foot">Константы лежат в <a href="data/reference.json">data/reference.json</a>. Kнест взяты из памяток авторов, ступенчатые K — из опубликованных таблиц; пока не сверены.</footer>
+<script src="assets/vendor/chart.umd.js"></script>
+<script src="assets/site.js"></script>
+<script src="assets/complexes.js"></script>
+</body>
+</html>

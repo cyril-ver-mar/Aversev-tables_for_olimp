@@ -23,7 +23,7 @@
     Object.keys(r.values).forEach(function (id) {
       if (id.indexOf('Ka.') !== 0) return;
       var m = /^Kдисс\s+(.+?)\s*→\s*(.+)$/.exec(r.values[id].name); if (!m) return;
-      var st = { id: id, left: m[1].trim(), right: m[2].trim(), K: r.values[id].value }; steps.push(st); byLeft[st.left] = st;
+      var st = { id: id, left: m[1].trim(), right: m[2].replace(/\s*\([^)]*\)\s*$/, '').trim(), K: r.values[id].value }; steps.push(st); byLeft[st.left] = st;
     });
     var rights = {}; steps.forEach(function (s) { rights[s.right] = 1; });
     steps.forEach(function (s) {

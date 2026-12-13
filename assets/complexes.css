@@ -1,0 +1,5 @@
+.rowb{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0}
+.rowb label{color:var(--mut);font-size:14px}
+.rowb input,.rowb select{font-size:16px;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);min-width:0;flex:1 1 90px}
+.chips{margin-top:8px}
+.warn{color:#b45309}

@@ -20,7 +20,8 @@
  "S-pub-thermo": {"cite":"Wagman D.D. et al. NBS Tables of Chemical Thermodynamic Properties (1982); CRC Handbook of Chemistry and Physics; Bard A.J., Parsons R., Jordan J. Standard Potentials in Aqueous Solution (1985); Pourbaix M. Atlas of Electrochemical Equilibria (1966)","url":"","license":"опубликованные научные данные (факты), без копирования таблиц целиком"},
  "S-pub-phase": {"cite":"NIST Chemistry WebBook; IAPWS (вода, CO₂); Span R., Wagner W. (CO₂); справочные данные по фазовым диаграммам серы, углерода и сплавов Pb–Sn, Bi–Cd","url":"https://webbook.nist.gov","license":"опубликованные научные данные (факты)"},
  "S-pub-eq": {"cite":"NIST Chemistry WebBook; CRC Handbook of Chemistry and Physics; стандартные термодинамические величины при 298,15 K","url":"https://webbook.nist.gov","license":"опубликованные научные данные (факты)"},
- "S-iaea-lc": {"cite":"IAEA Nuclear Data Section, LiveChart of Nuclides (данные ENSDF/NUBASE2020)","url":"https://nds.iaea.org/relnsd/vcharthtml/VChartHTML.html","license":"данные МАГАТЭ для использования с указанием источника"}
+ "S-iaea-lc": {"cite":"IAEA Nuclear Data Section, LiveChart of Nuclides (данные ENSDF/NUBASE2020)","url":"https://nds.iaea.org/relnsd/vcharthtml/VChartHTML.html","license":"данные МАГАТЭ для использования с указанием источника"},
+ "S-pub-titr": {"cite":"Справочные таблицы: константы ЭДТА и комплексонатов, формальный потенциал Ce⁴⁺/Ce³⁺, интервалы перехода индикаторов","url":"","license":"фактические данные"}
 },
 "values": {
  "r.Na+.VI": {"name":"Эффективный ионный радиус Na+, КЧ VI","value":1.02,"unit":"Å","source":"S-shannon","note":"Шеннон, 1976","verified":false},
@@ -1014,6 +1015,21 @@
  "nuc.Th232.t12": {"name":"Период полураспада Th-232","value":"1.40E10","unit":"Y","source":"S-iaea-lc","note":"как в LiveChart; в секундах: 441797000000000000","verified":false},
  "nuc.K40.t12": {"name":"Период полураспада K-40","value":"1.248E+9","unit":"Y","source":"S-iaea-lc","note":"как в LiveChart; в секундах: 39383000000000000","verified":false},
  "nuc.Tc99.t12": {"name":"Период полураспада Tc-99","value":"2.111E+5","unit":"Y","source":"S-iaea-lc","note":"как в LiveChart; в секундах: 6661670000000","verified":false},
- "nuc.Pu239.t12": {"name":"Период полураспада Pu-239","value":"24110","unit":"Y","source":"S-iaea-lc","note":"как в LiveChart; в секундах: 760837000000","verified":false}
+ "nuc.Pu239.t12": {"name":"Период полураспада Pu-239","value":"24110","unit":"Y","source":"S-iaea-lc","note":"как в LiveChart; в секундах: 760837000000","verified":false},
+ "tit.EDTA.pKa1": {"name":"ЭДТА: pKa1 (H₄Y)","value":2,"unit":"","source":"S-pub-titr","note":"табличное значение, проверить","verified":false},
+ "tit.EDTA.pKa2": {"name":"ЭДТА: pKa2 (H₃Y⁻)","value":2.67,"unit":"","source":"S-pub-titr","note":"табличное значение, проверить","verified":false},
+ "tit.EDTA.pKa3": {"name":"ЭДТА: pKa3 (H₂Y²⁻)","value":6.16,"unit":"","source":"S-pub-titr","note":"табличное значение, проверить","verified":false},
+ "tit.EDTA.pKa4": {"name":"ЭДТА: pKa4 (HY³⁻)","value":10.26,"unit":"","source":"S-pub-titr","note":"табличное значение, проверить","verified":false},
+ "tit.lgK.CaY": {"name":"lg K устойчивости CaY²⁻","value":10.7,"unit":"","source":"S-pub-titr","note":"табличное значение, проверить","verified":false},
+ "tit.lgK.MgY": {"name":"lg K устойчивости MgY²⁻","value":8.7,"unit":"","source":"S-pub-titr","note":"табличное значение, проверить","verified":false},
+ "tit.lgK.ZnY": {"name":"lg K устойчивости ZnY²⁻","value":16.5,"unit":"","source":"S-pub-titr","note":"табличное значение, проверить","verified":false},
+ "tit.lgK.CuY": {"name":"lg K устойчивости CuY²⁻","value":18.8,"unit":"","source":"S-pub-titr","note":"табличное значение, проверить","verified":false},
+ "tit.E.Ce": {"name":"E° Ce⁴⁺ + e⁻ ⇄ Ce³⁺ (в 1 М H₂SO₄)","value":1.44,"unit":"В","source":"S-pub-titr","note":"формальный потенциал; в памятке нет, проверить","verified":false},
+ "tit.ind.mo": {"name":"Метиловый оранжевый: интервал перехода pH","value":[3.1,4.4],"unit":"","source":"S-pub-titr","note":"индикатор","verified":false},
+ "tit.ind.mr": {"name":"Метиловый красный: интервал перехода pH","value":[4.4,6.2],"unit":"","source":"S-pub-titr","note":"индикатор","verified":false},
+ "tit.ind.btb": {"name":"Бромтимоловый синий: интервал перехода pH","value":[6,7.6],"unit":"","source":"S-pub-titr","note":"индикатор","verified":false},
+ "tit.ind.pp": {"name":"Фенолфталеин: интервал перехода pH","value":[8.2,10],"unit":"","source":"S-pub-titr","note":"индикатор","verified":false},
+ "tit.ind.ebt": {"name":"Эриохром чёрный T: интервал перехода pMg (ориентировочно)","value":[4.5,6.5],"unit":"","source":"S-pub-titr","note":"ориентировочно, проверить","verified":false},
+ "tit.ind.ferroin": {"name":"Ферроин: интервал перехода E","value":[1,1.12],"unit":"В","source":"S-pub-titr","note":"ориентировочно, проверить","verified":false}
 }
 }

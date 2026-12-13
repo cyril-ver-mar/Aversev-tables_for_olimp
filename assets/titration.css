@@ -1,0 +1,12 @@
+.chartbox.tall{height:300px}
+.kgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
+.kf label{display:block;font-size:13px;color:var(--muted,#5d6779);margin-bottom:2px}
+.kf input{width:100%;box-sizing:border-box;font-size:16px;padding:7px;border:1px solid var(--line,#ccd3e0);border-radius:8px}
+.field select{width:100%;font-size:15px;padding:7px;border:1px solid var(--line,#ccd3e0);border-radius:8px;background:var(--bg,#fff)}
+.row2 label{margin-right:10px;font-size:14px}
+.inds{padding-left:18px;margin:6px 0}
+.inds li{margin:4px 0;line-height:1.35}
+.ok{color:#1a8a4a}.no{color:#c0392b}
+#tsol ol{padding-left:20px}
+#tsol li{margin:5px 0;line-height:1.4}
+.bar{margin-bottom:6px}

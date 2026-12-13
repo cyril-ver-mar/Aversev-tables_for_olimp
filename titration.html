@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f2a44">
+<title>Кривые титрования — справочник для олимпиад</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/stats.css">
+<link rel="stylesheet" href="assets/titration.css">
+</head>
+<body>
+<header class="top"><a href="./" aria-label="К оглавлению">← Справочник</a><h1>Кривые титрования</h1></header>
+<main class="stats">
+  <nav class="chips" id="modes" aria-label="Вид титрования">
+    <button type="button" data-m="ab" class="on">Кислотно-основное</button>
+    <button type="button" data-m="cx">Комплексонометрия</button>
+    <button type="button" data-m="pr">Осадительное</button>
+    <button type="button" data-m="rx">Редокс</button>
+  </nav>
+  <section class="card2" id="pan-ab">
+    <div class="field"><label for="abDir">Что в колбе</label><select id="abDir"><option value="acid">кислота (титруем основанием)</option><option value="base">основание (титруем кислотой)</option></select></div>
+    <div class="field"><label for="abAn" id="abAnL">В колбе (кислота)</label><select id="abAn"></select></div>
+    <div class="field"><label for="abTi" id="abTiL">Титрант (основание)</label><select id="abTi"></select></div>
+    <div class="kgrid">
+      <div class="kf"><label for="abC0">C в колбе, моль/л</label><input id="abC0" type="text" inputmode="decimal" value="0,1"></div>
+      <div class="kf"><label for="abV0">V в колбе, мл</label><input id="abV0" type="text" inputmode="decimal" value="25"></div>
+      <div class="kf"><label for="abCt">C титранта, моль/л</label><input id="abCt" type="text" inputmode="decimal" value="0,1"></div>
+    </div>
+  </section>
+  <section class="card2" id="pan-cx" hidden>
+    <div class="field"><label for="cxM">Металл в колбе</label><select id="cxM"><option value="CaY">Ca²⁺</option><option value="MgY">Mg²⁺</option><option value="ZnY">Zn²⁺</option><option value="CuY">Cu²⁺</option></select></div>
+    <div class="kgrid">
+      <div class="kf"><label for="cxC0">C металла, моль/л</label><input id="cxC0" type="text" inputmode="decimal" value="0,01"></div>
+      <div class="kf"><label for="cxV0">V, мл</label><input id="cxV0" type="text" inputmode="decimal" value="25"></div>
+      <div class="kf"><label for="cxCt">C ЭДТА, моль/л</label><input id="cxCt" type="text" inputmode="decimal" value="0,01"></div>
+      <div class="kf"><label for="cxpH">pH (буфер)</label><input id="cxpH" type="text" inputmode="decimal" value="10"></div>
+    </div>
+  </section>
+  <section class="card2" id="pan-pr" hidden>
+    <div class="field"><label for="prH">Галогениды в колбе</label><select id="prH"><option value="Cl">Cl⁻</option><option value="Br">Br⁻</option><option value="I">I⁻</option><option value="ClBr">Cl⁻ + Br⁻</option><option value="ClI">Cl⁻ + I⁻</option><option value="BrI">Br⁻ + I⁻</option><option value="all">Cl⁻ + Br⁻ + I⁻</option></select></div>
+    <div class="kgrid">
+      <div class="kf"><label for="prCt">C каждого галогенида, моль/л</label><input id="prCt" type="text" inputmode="decimal" value="0,1"></div>
+      <div class="kf"><label for="prV0">V в колбе, мл</label><input id="prV0" type="text" inputmode="decimal" value="25"></div>
+      <div class="kf"><label for="prC0">C AgNO₃, моль/л</label><input id="prC0" type="text" inputmode="decimal" value="0,1"></div>
+    </div>
+  </section>
+  <section class="card2" id="pan-rx" hidden>
+    <div class="field"><label for="rxOx">Титрант</label><select id="rxOx"><option value="Ce">Ce⁴⁺</option><option value="Mn">MnO₄⁻</option></select></div>
+    <div class="kgrid">
+      <div class="kf"><label for="rxC0">C Fe²⁺, моль/л</label><input id="rxC0" type="text" inputmode="decimal" value="0,1"></div>
+      <div class="kf"><label for="rxV0">V, мл</label><input id="rxV0" type="text" inputmode="decimal" value="25"></div>
+      <div class="kf"><label for="rxCt">C титранта, моль/л</label><input id="rxCt" type="text" inputmode="decimal" value="0,1"></div>
+      <div class="kf"><label for="rxpH">pH (для MnO₄⁻)</label><input id="rxpH" type="text" inputmode="decimal" value="0"></div>
+    </div>
+  </section>
+  <section class="card2">
+    <h2>Кривая титрования</h2>
+    <div class="row2"><label><input type="checkbox" id="showDer"> первая производная</label> <label><input type="checkbox" id="showInd" checked> интервалы индикаторов</label></div>
+    <div class="field" id="indWrap"><label for="ind">Индикатор</label><select id="ind"></select></div>
+    <div class="chartbox tall"><canvas id="chart"></canvas></div>
+    <div class="infoBox" id="res"></div>
+  </section>
+  <section class="card2">
+    <h2>Тренажёр</h2>
+    <div class="bar"><button type="button" id="btnNew" class="btn alt">Новая задача</button></div>
+    <p id="taskText"></p>
+    <div class="kf"><label for="ans">Ваш ответ</label><input id="ans" type="text" inputmode="decimal"></div>
+    <div class="actions"><button type="button" id="btnCheck" class="btn">Проверить</button><button type="button" id="btnSol" class="btn alt">Показать решение</button></div>
+    <p id="tres" role="status"></p>
+    <div id="tsol" hidden></div>
+  </section>
+  <details class="card2" id="theory"><summary>Как это считается</summary><div id="theoryBody" class="theory"><p class="hint">Загрузка…</p></div></details>
+</main>
+<footer class="foot">Константы — в <a href="data/reference.json">data/reference.json</a>: Ka, Kb, Ksp, E° из памятки; данные ЭДТА, потенциал Ce⁴⁺ и интервалы индикаторов — табличные, не сверены (ключи tit.*).</footer>
+<script src="assets/vendor/chart.umd.js"></script>
+<script src="assets/site.js"></script>
+<script src="assets/titration.js"></script>
+</body>
+</html>

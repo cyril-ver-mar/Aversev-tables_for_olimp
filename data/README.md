@@ -42,3 +42,4 @@
 
 ## data/nuclides.json
 Карта нуклидов (основные состояния, 3386 записей): компактный массив `nuclides`, каждая запись — [Z, N, символ, период полураспада в секундах, стабилен (1/0), период как в источнике, единица, распады [[вид, %], …], Qα, Qβ−, Q(EC) в кэВ]. Создаётся `node tools/gen-nuclides.mjs` из IAEA LiveChart of Nuclides (https://nds.iaea.org/relnsd/v1/data?fields=ground_states&nuclides=all; данные ENSDF/NUBASE2020). Источник: IAEA Nuclear Data Section; использовать с указанием источника. Размер около 230 КБ (около 68 КБ в gzip).
+| `tit.*` | ЭДТА (pKa), lg K комплексонатов, E° Ce⁴⁺/Ce³⁺, интервалы перехода индикаторов | табличные, verified:false |

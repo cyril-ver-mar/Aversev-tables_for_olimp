@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f2a44">
+<title>Диаграммы Латимера и Фроста — справочник для олимпиад</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/stats.css">
+<link rel="stylesheet" href="assets/latimer.css">
+</head>
+<body>
+<header class="top"><a href="./" aria-label="К оглавлению">← Справочник</a><h1>Диаграммы Латимера и Фроста</h1></header>
+<main class="stats">
+  <section class="card2">
+    <div class="kgrid">
+      <div class="kf"><label for="elem">Элемент</label><select id="elem"></select></div>
+      <div class="kf"><label for="medium">Среда</label><select id="medium"><option value="acid">кислая, pH 0</option><option value="base">щелочная, pH 14</option><option value="custom">свой pH</option></select></div>
+    </div>
+    <div class="kgrid" id="customBox" hidden>
+      <div class="kf"><label for="pHv">pH (0–14)</label><input id="pHv" type="text" inputmode="decimal" value="7"></div>
+      <div class="kf"><label for="forms">Формы</label><select id="forms"><option value="acid">кислой среды</option><option value="base">щелочной среды</option></select></div>
+    </div>
+  </section>
+  <section class="card2"><h2>Диаграмма Латимера</h2><p class="hint" id="cond"></p><div id="lat"></div></section>
+  <section class="card2"><h2>Диаграмма Фроста</h2><div class="chartbox tall"><canvas id="chart"></canvas></div><div class="legend2"><span><i style="background:#c0392b"></i>склонен к диспропорционированию</span><span><i style="background:#1a8a4a"></i>самый устойчивый</span></div><div class="infoBox" id="res"></div></section>
+  <details class="card2" id="theory"><summary>Как это считается</summary><div id="theoryBody" class="theory"><p class="hint">Загрузка…</p></div></details>
+</main>
+<footer class="foot">Потенциалы рассчитаны из ΔfG° (ключи pb.G.*, согласованы с E° памятки) в <a href="data/reference.json">data/reference.json</a>; для H₂O₂ — E° памятки.</footer>
+<script src="assets/vendor/chart.umd.js"></script>
+<script src="assets/site.js"></script>
+<script src="assets/latimer.js"></script>
+</body>
+</html>

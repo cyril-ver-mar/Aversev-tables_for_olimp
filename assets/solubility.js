@@ -72,7 +72,16 @@
   // для гидроксида M(OH)n: S = [M] при [OH] = n·S (без комплексов); для солей — pH из гидролиза аниона приближённо не учитываем, берём pH 7? Нет: решаем баланс.
   function solubilityWater(id) {
     var s = salt(id);
-    if (s.kind === 'hydroxide') { var n = s.x; return Math.pow(V(s.ksp) / Math.pow(n, n), 1 / (n + 1)); }
+    if (s.kind === 'hydroxide') {
+      // та же модель, что и кривая: зарядный баланс n[M] + [H] = [OH] + сумма |z|*[гидроксокомплекс]
+      var fh = function (p) {
+        var r = solubilityPH(id, p), h = Math.pow(10, -p), q = s.n * r.free + h - Kw() / h;
+        r.parts.slice(1).forEach(function (pt) { q -= (pt.label.indexOf('²⁻') >= 0 ? 2 : 1) * pt.c; });
+        return q;
+      };
+      var ph = bisect(fh, -2, 16);
+      return { S: solubilityPH(id, ph).S, pH: ph };
+    }
     // соль слабой кислоты: заряд/масса; решаем по S: для M_m X_x, анион гидролизуется. Используем условие: S по уравнению с [H] из баланса протонов.
     // Приближение: pH раствора насыщенной соли определяется гидролизом; решаем бисекцией по pH условие электронейтральности совместно.
     var Ksp = V(s.ksp), m = s.m, x = s.x;

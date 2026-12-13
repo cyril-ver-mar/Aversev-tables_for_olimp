@@ -16,7 +16,7 @@ const caf = Math.cbrt(V('Ksp.CaF2') / 4);
 ok('CaF2 в воде: S = (Ksp/4)^(1/3) ≈ 2,04·10⁻⁴', near(w.S, caf, 0.02), e(w.S) + ' vs ' + e(caf));
 w = S.solubilityWater('Mg(OH)2');
 const mg = Math.cbrt(V('Ksp.Mg(OH)2') / 4);
-ok('Mg(OH)2 в воде: S = (Ksp/4)^(1/3) ≈ 1,11·10⁻⁴', near(w, mg, 1e-6), e(w));
+ok('Mg(OH)2 в воде: S = (Ksp/4)^(1/3) ≈ 1,11·10⁻⁴', near(w.S, mg, 1e-6), e(w));
 ok('CaF2: в кислоте растворимость выше', S.solubilityPH('CaF2', 1).S > S.solubilityPH('CaF2', 7).S * 5, e(S.solubilityPH('CaF2', 1).S));
 ok('CaCO3: в кислоте растворимость выше', S.solubilityPH('CaCO3', 4).S > S.solubilityPH('CaCO3', 8).S * 10);
 const al = S.curveA('Al(OH)3').min;
@@ -41,5 +41,13 @@ ok('Fe(OH)3 начинает осаждаться раньше Ni(OH)2', fe < ni
 const cu = S.sulfideStart('Ksp.CuS', 0.01, 0.1), mn = S.sulfideStart('Ksp.MnS', 0.01, 0.1);
 ok('CuS осаждается при меньшем pH, чем MnS', cu < mn, cu.toFixed(2) + ' / ' + mn.toFixed(2));
 for (const k of ['sol.Al.Ks4', 'sol.Cr.Ks4', 'sol.Pb.Ks3', 'sol.sep.crit']) ok(k + ' verified:false', ref.values[k] && ref.values[k].verified === false);
+for (const id of ['Al(OH)3', 'Zn(OH)2', 'Pb(OH)2', 'Cr(OH)3', 'Cu(OH)2', 'Mg(OH)2']) {
+  const ww = S.solubilityWater(id), cc = S.curveA(id);
+  const onCurve = S.solubilityPH(id, ww.pH).S;
+  const notBelow = ww.S >= cc.min.S * (1 - 1e-6);
+  ok(id + ': S в чистой воде лежит на кривой lg S(pH) и не ниже минимума', Math.abs(ww.S / onCurve - 1) < 1e-9 && notBelow, ww.S.toExponential(3) + ' при pH ' + ww.pH.toFixed(2));
+}
+const alw = S.solubilityWater('Al(OH)3');
+ok('Al(OH)3: S в воде больше упрощённого (Ksp/27)^(1/4) из-за Al(OH)4−', alw.S > 1.5 * Math.pow(V('Ksp.Al(OH)3') / 27, 0.25), alw.S.toExponential(3));
 console.log(bad ? 'Ошибок: ' + bad : 'Все проверки пройдены');
 process.exit(bad ? 1 : 0);

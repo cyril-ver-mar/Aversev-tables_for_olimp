@@ -1,0 +1,49 @@
+# Публикует сайт на GitHub Pages (по образцу pdb-viewer).
+# Настройка: Settings → Pages → Build and deployment → Source: «GitHub Actions».
+name: Публикация на GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Сборка (если в репозитории есть tools/build.mjs)
+        run: if [ -f tools/build.mjs ]; then node tools/build.mjs; else echo "сборка не нужна"; fi
+
+      - name: Версия у ссылок на assets (кэш телефонов)
+        run: if [ -f tools/stamp-assets.mjs ]; then node tools/stamp-assets.mjs "$GITHUB_SHA"; else echo "пропуск"; fi
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

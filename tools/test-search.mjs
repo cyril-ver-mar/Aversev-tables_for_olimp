@@ -1,0 +1,37 @@
+// Проверка поискового индекса (node tools/test-search.mjs)
+import fs from 'node:fs';
+import path from 'node:path';
+import { execFileSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+let bad = 0;
+const ok = (n, c, x = '') => { if (!c) bad++; console.log((c ? 'ok   ' : 'FAIL ') + n + (x !== '' ? ' — ' + x : '')); };
+const file = path.join(root, 'content/search-index.json');
+const before = fs.readFileSync(file, 'utf8');
+execFileSync('node', [path.join(root, 'tools/gen-search-index.mjs')]);
+ok('индекс соответствует данным (перегенерация ничего не меняет)', fs.readFileSync(file, 'utf8') === before);
+const idx = JSON.parse(before);
+const SUB = { '₀': '0', '₁': '1', '₂': '2', '₃': '3', '₄': '4', '₅': '5', '₆': '6', '₇': '7', '₈': '8', '₉': '9' };
+const norm = s => String(s).replace(/[₀-₉]/g, c => SUB[c]).replace(/[⁺⁻()\[\]\s·*−]/g, '').toLowerCase();
+const pages = q => { const n = norm(q); const s = new Set(); idx.items.filter(i => i.k.includes(n)).forEach(i => i.p.forEach(p => s.add(p.h.split('?')[0]))); return [...s]; };
+
+const fe = pages('Fe');
+ok('Fe: растворимость, Пурбе, Латимер, комплексы, гальваника', ['solubility.html', 'pourbaix.html', 'latimer.html', 'complexes.html', 'galvanic.html'].every(p => fe.includes(p)), fe.join(','));
+const nh3 = pages('NH3'), nh3s = pages('NH₃');
+ok('NH3: α-доли, титрование, буферы, комплексы', ['alpha.html', 'titration.html', 'buffer.html', 'complexes.html'].every(p => nh3.includes(p)), nh3.join(','));
+ok('NH₃ (с индексом) = NH3', JSON.stringify(nh3) === JSON.stringify(nh3s));
+const agcl = pages('AgCl');
+ok('AgCl: растворимость и комплексы', agcl.includes('solubility.html') && agcl.includes('complexes.html'), agcl.join(','));
+const deep = idx.items.filter(i => i.k.includes('nh3')).flatMap(i => i.p).filter(p => p.h.startsWith('complexes.html?s='));
+ok('глубокие ссылки на complexes.html?s=', deep.length > 0, deep[0] && deep[0].h);
+ok('глубокие ссылки на alpha.html?s=', idx.items.some(i => i.p.some(p => p.h.startsWith('alpha.html?s='))));
+const missing = [];
+idx.items.forEach(i => i.p.forEach(p => { const f = p.h.split(/[?#]/)[0]; if (!fs.existsSync(path.join(root, f))) missing.push(f); }));
+ok('все ссылки ведут на существующие страницы', missing.length === 0, missing.join(','));
+const sections = JSON.parse(fs.readFileSync(path.join(root, 'content/sections.json'), 'utf8')).sections;
+const htmls = fs.readdirSync(root).filter(f => f.endsWith('.html') && f !== 'орбитали.html');
+ok('все страницы подключают общий site.js (навигация)', htmls.every(f => fs.readFileSync(path.join(root, f), 'utf8').includes('assets/site.js')), htmls.filter(f => !fs.readFileSync(path.join(root, f), 'utf8').includes('assets/site.js')).join(','));
+const linked = new Set(sections.flatMap(s => s.links.map(l => l.href)));
+ok('все страницы разделов есть в sections.json', htmls.filter(f => f !== 'index.html').every(f => linked.has(f)), htmls.filter(f => f !== 'index.html' && !linked.has(f)).join(','));
+console.log(bad ? 'ПРОВАЛОВ: ' + bad : 'все проверки пройдены');
+process.exit(bad ? 1 : 0);

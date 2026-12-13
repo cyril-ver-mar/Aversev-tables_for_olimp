@@ -54,3 +54,4 @@ table.calc tr.sum th,table.calc tr.sum td{background:var(--bg);font-weight:700}
 .mth .fr>span:last-child{padding:0 3px}
 .mth .sqb{border-top:1px solid currentColor;padding:0 2px}
 .mth .ov{text-decoration:overline}
+@media(prefers-color-scheme:dark){.chips button.on{color:#0b0f18}}

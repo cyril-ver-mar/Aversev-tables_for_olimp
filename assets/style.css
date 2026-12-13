@@ -60,3 +60,39 @@ body.vpage{display:flex;flex-direction:column;height:100vh;height:100dvh;overflo
 .legend{display:flex;flex-wrap:wrap;gap:6px 12px;margin:6px 0}
 .legend i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:5px;vertical-align:-1px;border:1px solid rgba(0,0,0,.3)}
 .warn{color:#b3261e;font-size:13px}
+
+/* T-19: общая навигация и главная страница */
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.navbtn{flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.45);border-radius:8px;padding:6px 10px;font-size:14px;min-height:36px;cursor:pointer}
+.navbtn[aria-expanded=true]{background:rgba(255,255,255,.28)}
+.sitenav{background:var(--card);border-bottom:1px solid var(--line);padding:10px 12px 14px;display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;max-width:960px;margin:0 auto}
+.sitenav[hidden]{display:none}
+.sitenav .navsearch,.sitenav .navhome{grid-column:1/-1}
+.navsearch input{width:100%;padding:9px 12px;border:1.5px solid var(--ink);border-radius:9px;background:var(--bg);color:var(--ink);font-size:15px}
+.sitenav a{color:var(--ink);text-decoration:none;display:block;padding:5px 0 5px 8px;font-size:14px}
+.sitenav a.navhome{color:var(--acc2);font-weight:600;border-bottom:1px solid var(--line);padding-bottom:8px}
+.sitenav a[aria-current=page]{font-weight:700;text-decoration:underline}
+.navgt{font-weight:700;font-size:13.5px;border-left:4px solid var(--gc,#64748b);padding-left:6px;margin:2px 0 2px;color:var(--gc,#64748b)}
+.g-structure{--gc:#6a4bc4}.g-thermo{--gc:#b0410b}.g-solutions{--gc:#0f766e}.g-electro{--gc:#1d4ed8}.g-nuclear{--gc:#a21caf}.g-stats{--gc:#4d7c0f}.g-other{--gc:#56607a}
+@media(prefers-color-scheme:dark){.g-structure{--gc:#b3a1f5}.g-thermo{--gc:#fdab7a}.g-solutions{--gc:#5fd3c5}.g-electro{--gc:#8fb4ff}.g-nuclear{--gc:#ec9cf5}.g-stats{--gc:#a8d36a}.g-other{--gc:#b3bccf}}
+.searchbox{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 14px}
+.searchbox label{display:block;font-weight:600;margin-bottom:6px}
+.searchbox input{width:100%;padding:9px 12px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink);font-size:16px}
+.srch-h{margin:10px 0 4px;font-weight:600;font-size:14px}
+.srlist{margin:0;padding-left:18px}
+.srlist li{margin:3px 0}
+.srlist a{color:var(--acc2)}
+.srn{color:var(--mut);font-size:13px}
+.hgroup{margin:0 0 16px}
+.hgt{font-size:15px;margin:0 0 8px;color:var(--gc,var(--ink))}
+.hgt .gicon{margin-right:4px}
+.hc{flex-direction:row;align-items:flex-start;gap:10px;border-left:5px solid var(--gc,var(--line));padding:10px 12px}
+.hicon{flex:none;width:34px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:19px;background:color-mix(in srgb,var(--gc,#64748b) 14%,var(--card));color:var(--gc,var(--ink))}
+.hbody{min-width:0}
+.hc h3{margin:0 0 3px;font-size:15px;display:flex;flex-wrap:wrap;gap:4px 12px}
+.hlink{color:var(--acc2);font-weight:600;text-decoration:none}
+.hlink:hover{text-decoration:underline}
+.foot a,footer a,main a:not(.btn):not(.hlink),.vpanel a:not(.btn){color:var(--acc2)}
+@media(max-width:480px){.top .tabs a{padding:5px 7px}.top h1{flex:0 1 auto}.top .navbtn{margin-left:auto}}
+@media(max-width:420px){.navbtn .navtxt{display:none}.navbtn{padding:6px 9px;font-size:16px}}
+@media(prefers-color-scheme:dark){button.btn,.btn,button.on,.chips button.on{color:#0b0f18}button.btn.alt,.btn.alt{color:var(--acc2)}}

@@ -12,7 +12,8 @@
 <header class="top"><h1>Справочник для олимпиад</h1></header>
 <main class="home">
   <p class="lead">Тестовая версия: интерактивные таблицы и модели для подготовки к олимпиадам по химии. Открывается с телефона.</p>
-  <ul class="cards" id="cards"><li class="card"><p>Загрузка…</p></li></ul>
+  <section class="searchbox" id="search"><label for="sq">Поиск по веществу или элементу</label><input id="sq" type="search" placeholder="например: Fe, NH3, AgCl" autocomplete="off"><div id="sres" aria-live="polite"></div></section>
+  <div id="cards"><p>Загрузка…</p></div>
 </main>
 <footer class="foot">Справочные величины (константы, радиусы, параметры решёток) лежат отдельно, в <a href="data/reference.json">data/reference.json</a>, у каждой есть источник — их можно проверить. Замечания присылайте Кириллу.</footer>
 <script src="assets/site.js"></script>

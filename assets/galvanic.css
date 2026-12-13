@@ -32,3 +32,4 @@ svg.cell text.sv-blue{fill:#1f4fa8}
 svg.cell text.sv-card.sv-red{fill:#ff8a7a}
 svg.cell text.sv-card.sv-blue{fill:#9cbcff}
 }
+@media(prefers-color-scheme:dark){svg.cell text.sv-green{fill:#5fd68f}svg.cell text.sv-in{fill:#1d2433}}

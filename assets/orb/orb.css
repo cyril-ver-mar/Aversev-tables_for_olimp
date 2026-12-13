@@ -13,3 +13,4 @@
 .infoBox b{font-weight:600}
 .sw{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:4px}
 .vpanel details.sub{border:none;background:none;margin:0}
+@media(prefers-color-scheme:dark){.sectabs button.on,.pills button.on{color:#0b0f18}}

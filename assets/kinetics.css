@@ -1,0 +1,6 @@
+.kgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
+.kf{display:flex;flex-direction:column;gap:3px}
+.kf label{font-size:13px;color:var(--mut)}
+.kf input{font-size:16px;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);min-width:0;width:100%}
+.card2 h2{font-size:16px;margin:0 0 8px}
+#runsBody button{border:none;background:none;color:#c0392b;font-size:15px;cursor:pointer;min-height:28px}

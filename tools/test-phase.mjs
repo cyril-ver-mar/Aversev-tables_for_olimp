@@ -35,4 +35,5 @@ if (s.lever) { const L = s.lever; ok('рычаг: баланс масс x = Σ f
 s = ph.binState('PbSn', 40, 350); ok('Pb–Sn 40 %, 350 °C: расплав', /расплав/.test(s.phases[0]));
 s = ph.binState('PbSn', 40, 100); ok('Pb–Sn 40 %, 100 °C: α + β', /α \+ β/.test(s.phases[0]));
 s = ph.binState('BiCd', 70, 200); ok('Bi–Cd 70 %, 200 °C: жидкость + β', s.phases[0] === 'жидкость + β', s.phases[0]);
+{ const V = JSON.parse(fs.readFileSync(new URL('../data/reference.json', import.meta.url), 'utf8')).values; const Tt = V['ph.CO2.Tt'].value; const sub = Math.exp(V['ph.CO2.sub.A'].value - V['ph.CO2.sub.B'].value / Tt), vap = Math.exp(V['ph.CO2.vap.A'].value - V['ph.CO2.vap.B'].value / Tt), pt = V['ph.CO2.Pt'].value * 1e6; ok('CO₂: сублимация и испарение сходятся в тройной точке 0,518 МПа', near(sub, pt, 300) && near(vap, pt, 300), (sub / 1e6).toFixed(5) + ' / ' + (vap / 1e6).toFixed(5) + ' МПа'); }
 console.log(bad ? 'ПРОВАЛОВ: ' + bad : 'всё в порядке'); process.exit(bad ? 1 : 0);

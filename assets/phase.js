@@ -37,7 +37,7 @@
   };
   // кривые: для обычных веществ (n: CO2, N2) и I2
   function curveSub(id, T) { return id === 'I2' ? cc('I2.sub.A', 'I2.sub.B', T) : cc(id + '.sub.A', id + '.sub.B', T); }
-  function curveVap(id, T) { return id === 'I2' ? cc('I2.vap.A', 'I2.vap.B', T) : wagner(id, T); }
+  function curveVap(id, T) { return id === 'I2' || id === 'CO2' ? cc(id + '.vap.A', id + '.vap.B', T) : wagner(id, T); }
   function meltT(id, P) { // температура плавления при давлении P
     if (id === 'H2O') { if (P <= vP('H2O.Pt')) return v('H2O.Tt'); if (P >= h2oMeltP(v('H2O.melt.Tmin'))) return v('H2O.melt.Tmin'); return bisect(function (T) { return h2oMeltP(T) - P; }, v('H2O.melt.Tmin') - 5, v('H2O.Tt') + 1); }
     if (id === 'I2') return v('I2.Tt') + v('I2.melt.slope') * (P - vP('I2.Pt')) / 1e6;
@@ -121,7 +121,7 @@
     S = SUB[id];
     var Tt = v(id + '.Tt'), Pt = vP(id + '.Pt'), c = S.crit();
     seg('твёрдое ⇄ газ (сублимация)', id === 'H2O' ? h2oSub : function (T) { return curveSub(id, T); }, S.T[0], Tt, id === 'H2O' ? 'формула Мёрфи–Купа' : 'ln(P/Па) = ' + f2(v(id + '.sub.A')) + ' − ' + f2(v(id + '.sub.B')) + '/T (Клапейрон–Клаузиус)');
-    seg('жидкость ⇄ газ (испарение)', id === 'H2O' ? function (T) { return wagner('H2O', T); } : function (T) { return curveVap(id, T); }, Tt, c.T, id === 'I2' ? 'ln(P/Па) = ' + f2(v('I2.vap.A')) + ' − ' + f2(v('I2.vap.B')) + '/T' : 'уравнение Вагнера');
+    seg('жидкость ⇄ газ (испарение)', id === 'H2O' ? function (T) { return wagner('H2O', T); } : function (T) { return curveVap(id, T); }, Tt, c.T, id === 'I2' || id === 'CO2' ? 'ln(P/Па) = ' + f2(v(id + '.vap.A')) + ' − ' + f2(v(id + '.vap.B')) + '/T (Клапейрон–Клаузиус)' : 'уравнение Вагнера');
     if (id === 'H2O') seg('твёрдое ⇄ жидкость (плавление)', h2oMeltP, v('H2O.melt.Tmin'), Tt, 'уравнение IAPWS (наклон отрицательный)');
     else if (id === 'I2') segPT('твёрдое ⇄ жидкость (плавление)', function (P) { return meltT('I2', P); }, Pt, S.P[1], 'T ≈ ' + f2(Tt) + ' + ' + v('I2.melt.slope') + '·P (МПа)');
     else segPT('твёрдое ⇄ жидкость (плавление)', function (P) { return simonT(id, P); }, Pt, S.P[1], 'уравнение Саймона–Глатцеля');

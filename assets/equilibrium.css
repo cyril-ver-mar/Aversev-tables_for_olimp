@@ -1,0 +1,6 @@
+.eqline{font-size:16px;font-weight:600;margin:10px 0 4px;text-align:center}
+.card2 h2{font-size:16px;margin:0 0 8px}
+#steps ol{padding-left:20px;margin:0}
+#steps li{margin:6px 0;line-height:1.4}
+#custom select{font-size:15px;padding:7px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);min-width:0;width:100%}
+#eres p{margin:6px 0}

@@ -28,5 +28,7 @@ c = G.cell({ key: 'E.05', pH: 1 }, { key: 'E.18' });
 ok('MnO₄⁻ при pH 1: E ниже на (RT/5F)·8', near(1.51 - c.cath.E, 8 / 5 * 0.05916, 0.001) && c.cath.E < 1.51, c.cath.E.toFixed(4));
 c = G.cell({ key: 'E.30', pH: 0 }, { key: 'Eseries.Zn.2+' });
 ok('Zn + 2H⁺ → Zn²⁺ + H₂: ЭДС 0,76 В', near(c.emf, 0.76, 0.0005) && c.eq === '2H⁺ + Zn → H₂ + Zn²⁺', c.eq);
+const cr = G.cell({ key: 'Eseries.Cr.2+' }, { key: 'Eseries.Cu.2+' });
+ok('Cr²⁺/Cr: принято −0,91 В (в памятке +0,91)', G.V('Eseries.Cr.2+') === -0.91 && JSON.parse(fs.readFileSync(new URL('../data/reference.json', import.meta.url), 'utf8')).values['Eseries.Cr.2+'].value === 0.91 && cr.anod.key === 'Eseries.Cr.2+', cr.emf0.toFixed(3));
 console.log(bad ? 'Ошибок: ' + bad : 'Все проверки пройдены');
 process.exit(bad ? 1 : 0);

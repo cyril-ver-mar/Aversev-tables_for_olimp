@@ -1,0 +1,13 @@
+.chartbox.tall{height:380px}
+.top h1{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.2}
+.chks{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:6px}
+.chks label{font-size:13.5px;white-space:nowrap}
+.chks i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:3px}
+.mini{font-size:12px;padding:2px 8px;border:1px solid var(--line,#ccd3e0);border-radius:10px;background:var(--bg,#fff)}
+.kf{margin-top:6px}
+.kf label{display:block;font-size:13px;color:var(--muted,#5d6779);margin-bottom:2px}
+.kf select{width:100%;font-size:15px;padding:7px;border:1px solid var(--line,#ccd3e0);border-radius:8px;background:var(--bg,#fff)}
+.tap{margin-top:8px;padding-top:6px;border-top:1px solid var(--line,#dde3ee)}
+.steps{font-size:13.5px;color:#3a4558;margin-top:4px}
+#res ul{padding-left:18px}
+[hidden]{display:none!important}

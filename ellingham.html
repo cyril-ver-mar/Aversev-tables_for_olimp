@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f2a44">
+<title>Диаграммы Эллингема — справочник для олимпиад</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/stats.css">
+<link rel="stylesheet" href="assets/ellingham.css">
+</head>
+<body>
+<header class="top"><a href="./" aria-label="К оглавлению">← Справочник</a><h1>Диаграммы Эллингема</h1></header>
+<main class="stats">
+  <section class="card2"><b>Линии</b> <button type="button" id="all" class="mini">все</button> <button type="button" id="none" class="mini">по умолчанию</button><div class="chks" id="lines"></div></section>
+  <section class="card2"><h2>ΔG° от температуры</h2><div class="chartbox tall"><canvas id="chart"></canvas></div></section>
+  <section class="card2"><h2>Кто кого восстанавливает</h2>
+    <div class="kf"><label for="cmpA">Линия 1</label><select id="cmpA"></select></div>
+    <div class="kf"><label for="cmpB">Линия 2</label><select id="cmpB"></select></div>
+    <div class="infoBox" id="res"></div></section>
+  <details class="card2" id="theory"><summary>Как это считается</summary><div id="theoryBody" class="theory"><p class="hint">Загрузка…</p></div></details>
+</main>
+<footer class="foot">ΔfH° и S° — из памятки (ключи eq.*), недостающие величины и температуры переходов — табличные (ключи ell.*, не сверены), <a href="data/reference.json">data/reference.json</a>.</footer>
+<script src="assets/vendor/chart.umd.js"></script>
+<script src="assets/site.js"></script>
+<script src="assets/ellingham.js"></script>
+</body>
+</html>

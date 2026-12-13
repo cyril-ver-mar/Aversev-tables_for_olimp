@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f2a44">
+<title>Гальванические элементы — справочник для олимпиад</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/stats.css">
+<link rel="stylesheet" href="assets/galvanic.css">
+</head>
+<body>
+<header class="top"><a href="./" aria-label="К оглавлению">← Справочник</a><h1>Гальванические элементы</h1></header>
+<main class="stats">
+  <nav class="chips" id="modes" aria-label="Режим">
+    <button type="button" data-m="cell" class="on">Гальванический элемент</button>
+    <button type="button" data-m="conc">Концентрационный</button>
+  </nav>
+  <section class="card2">
+    <div class="kf"><label for="T">Температура, °C</label><input id="T" type="text" inputmode="decimal" value="25"></div>
+  </section>
+  <section class="card2" id="pan-cell">
+    <div class="half"><b>Полуреакция A</b><input id="qA" type="search" placeholder="поиск, например MnO4 или Zn"><select id="selA" size="4"></select><div class="kgrid" id="spA"></div></div>
+    <div class="half"><b>Полуреакция B</b><input id="qB" type="search" placeholder="поиск"><select id="selB" size="4"></select><div class="kgrid" id="spB"></div></div>
+    <p class="hint">Концентрации — в моль/л, давления газов — в барах (активность p/p°). Для полуреакций с H⁺ или OH⁻ задайте pH.</p>
+  </section>
+  <section class="card2" id="pan-conc" hidden>
+    <b>Пара</b><input id="qC" type="search" placeholder="поиск"><select id="selC" size="4"></select>
+    <div class="kgrid">
+      <div><b>Левый электрод</b><div class="kgrid one" id="spC1"></div></div>
+      <div><b>Правый электрод</b><div class="kgrid one" id="spC2"></div></div>
+    </div>
+    <div class="kgrid">
+      <div class="kf"><label for="slideSp">Что меняем</label><select id="slideSp"></select></div>
+      <div class="kf"><label for="slideSide">На каком электроде</label><select id="slideSide"><option value="1">левом</option><option value="2" selected>правом</option></select></div>
+    </div>
+    <label class="sld">lg c = <output id="slideVal"></output><input id="slide" type="range" min="-6" max="0" step="0.05" value="0"></label>
+  </section>
+  <section class="card2"><h2>Схема элемента</h2><div id="sketch"></div></section>
+  <section class="card2" id="chartWrap" hidden><h2>ЭДС от lg c</h2><div class="chartbox tall"><canvas id="chart"></canvas></div></section>
+  <section class="card2"><h2>Расчёт</h2><div class="infoBox" id="res"></div></section>
+  <details class="card2" id="theory"><summary>Как это считается</summary><div id="theoryBody" class="theory"><p class="hint">Загрузка…</p></div></details>
+</main>
+<footer class="foot">Стандартные потенциалы — из памятки (ключи E.*, Eseries.* в <a href="data/reference.json">data/reference.json</a>).</footer>
+<script src="assets/vendor/chart.umd.js"></script>
+<script src="assets/site.js"></script>
+<script src="assets/galvanic.js"></script>
+</body>
+</html>

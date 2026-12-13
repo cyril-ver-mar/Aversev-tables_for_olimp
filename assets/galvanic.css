@@ -1,0 +1,15 @@
+.chartbox.tall{height:280px}
+.top h1{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.2}
+.kgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
+.kgrid.one{grid-template-columns:1fr}
+.kf label{display:block;font-size:13px;color:var(--muted,#5d6779);margin-bottom:2px}
+.kf input,.kf select{width:100%;box-sizing:border-box;font-size:16px;padding:7px;border:1px solid var(--line,#ccd3e0);border-radius:8px;background:var(--bg,#fff)}
+.half{margin-bottom:10px}
+.half input[type=search],#pan-conc input[type=search]{width:100%;box-sizing:border-box;font-size:16px;padding:6px;margin:4px 0;border:1px solid var(--line,#ccd3e0);border-radius:8px}
+select[size]{width:100%;font-size:14px;border:1px solid var(--line,#ccd3e0);border-radius:8px;background:var(--bg,#fff)}
+.sld{display:block;margin-top:8px;font-size:14px}
+.sld input{width:100%}
+svg.cell{width:100%;height:auto;max-width:420px;display:block;margin:0 auto}
+.steps{font-size:13.5px;color:#3a4558;padding-left:20px}
+.steps li{margin:4px 0}
+[hidden]{display:none!important}

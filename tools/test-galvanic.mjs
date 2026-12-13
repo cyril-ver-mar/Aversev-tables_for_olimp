@@ -1,0 +1,32 @@
+// Проверка гальванических элементов (node tools/test-galvanic.mjs)
+import fs from 'node:fs';
+import { createRequire } from 'node:module';
+const G = createRequire(import.meta.url)('../assets/galvanic.js');
+G.setRef(JSON.parse(fs.readFileSync(new URL('../data/reference.json', import.meta.url), 'utf8')));
+let bad = 0;
+const ok = (n, c, x = '') => { if (!c) bad++; console.log((c ? 'ok   ' : 'FAIL ') + n + (x !== '' ? ' — ' + x : '')); };
+const near = (a, b, t) => Math.abs(a - b) <= t;
+
+ok('88 полуреакций из памятки', G.couples().length === 88, G.couples().length);
+let c = G.cell({ key: 'Eseries.Zn.2+' }, { key: 'Eseries.Cu.2+' });
+ok('Даниэль: ЭДС = 1,10 В', near(c.emf, 1.10, 0.0005), c.emf.toFixed(4));
+ok('Даниэль: катод — медь', c.cath.key === 'Eseries.Cu.2+');
+ok('Даниэль: уравнение Cu²⁺ + Zn → Cu + Zn²⁺', c.eq === 'Cu²⁺ + Zn → Cu + Zn²⁺', c.eq);
+ok('Даниэль: схема Zn | Zn²⁺ || Cu²⁺ | Cu', c.scheme === 'Zn | Zn²⁺ || Cu²⁺ | Cu', c.scheme);
+const K = Math.pow(10, c.lgK);
+ok('Даниэль: K ≈ 1,5·10³⁷', K > 1.2e37 && K < 1.9e37, K.toExponential(2));
+ok('Даниэль: ΔG° ≈ −212 кДж/моль', near(c.dG0, -212.3, 0.5), c.dG0.toFixed(1));
+c = G.cell({ key: 'Eseries.Zn.2+', a: { 'Zn+2': 0.01 } }, { key: 'Eseries.Cu.2+', a: { 'Cu+2': 1 } });
+ok('Zn|Zn²⁺ 0,01||Cu²⁺ 1: ЭДС ≈ 1,159 В', near(c.emf, 1.1592, 0.001), c.emf.toFixed(4));
+const cc = G.conc('Eseries.Ag.1+', { 'Ag+1': 0.01 }, { 'Ag+1': 1 });
+ok('Ag концентрационный 0,01/1: ЭДС ≈ 0,118 В', near(cc.emf, 0.1183, 0.0005) && cc.right === 2, cc.emf.toFixed(4));
+c = G.cell({ key: 'Eseries.Cu.2+' }, { key: 'Eseries.Zn.2+' });
+ok('порядок выбора не важен', near(c.emf, 1.10, 0.0005) && c.cathIsA);
+c = G.cell({ key: 'E.05', pH: 0 }, { key: 'E.18' });
+ok('MnO₄⁻/Fe²⁺: E° = 1,51 − 0,77 = 0,74; n = 5', near(c.emf0, 0.74, 0.0005) && c.n === 5, c.emf0.toFixed(3) + ', n=' + c.n);
+c = G.cell({ key: 'E.05', pH: 1 }, { key: 'E.18' });
+ok('MnO₄⁻ при pH 1: E ниже на (RT/5F)·8', near(1.51 - c.cath.E, 8 / 5 * 0.05916, 0.001) && c.cath.E < 1.51, c.cath.E.toFixed(4));
+c = G.cell({ key: 'E.30', pH: 0 }, { key: 'Eseries.Zn.2+' });
+ok('Zn + 2H⁺ → Zn²⁺ + H₂: ЭДС 0,76 В', near(c.emf, 0.76, 0.0005) && c.eq === '2H⁺ + Zn → H₂ + Zn²⁺', c.eq);
+console.log(bad ? 'Ошибок: ' + bad : 'Все проверки пройдены');
+process.exit(bad ? 1 : 0);

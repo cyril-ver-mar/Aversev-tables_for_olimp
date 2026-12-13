@@ -2,8 +2,9 @@
 .kgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
 .kf label{display:block;font-size:13px;color:var(--muted,#5d6779);margin-bottom:2px}
 .kf input,.kf select{width:100%;box-sizing:border-box;font-size:16px;padding:7px;border:1px solid var(--line,#ccd3e0);border-radius:8px;background:var(--bg,#fff)}
-.lat{overflow-x:auto;padding:6px 0 4px}
-.latrow{display:flex;align-items:center;min-width:max-content}
+.lat{padding:6px 0 4px}
+.latrow{display:flex;flex-wrap:wrap;align-items:center;row-gap:8px}
+.top h1{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.2}
 .sp{position:relative;flex:none;border:1px solid #b9c4d8;background:#fff;border-radius:8px;padding:6px 7px 4px;font-size:15px;color:#1f2a44;display:flex;flex-direction:column;align-items:center;line-height:1.2}
 .sp small{font-size:10px;color:#5d6779}
 .sp.sel{border-color:#1f4fa8;background:#e6eefc;box-shadow:0 0 0 1px #1f4fa8}

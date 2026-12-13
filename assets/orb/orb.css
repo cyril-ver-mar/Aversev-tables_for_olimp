@@ -1,0 +1,15 @@
+.sectabs{display:flex;gap:6px;overflow-x:auto;padding:6px 10px;background:var(--card);border-bottom:1px solid var(--line);-webkit-overflow-scrolling:touch;flex:none}
+.sectabs button{flex:none;padding:8px 12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:18px;font-size:14px;min-height:38px;white-space:nowrap}
+.sectabs button.on{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+.vview canvas.gl{display:block;width:100%;height:100%}
+.vpanel .sec{display:none}.vpanel .sec.on{display:block}
+.vpanel .sec h2{font-size:16px;margin:6px 0}
+.vpanel .row select{min-width:64px}
+.diag{display:block;width:100%;background:#fff;border:1px solid var(--line);border-radius:8px;touch-action:manipulation;margin:6px 0}
+.pills{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.pills button{padding:8px 11px;border-radius:16px;font-size:14px}
+.pills button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.infoBox{font-size:14px;line-height:1.45;margin:6px 0}
+.infoBox b{font-weight:600}
+.sw{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:4px}
+.vpanel details.sub{border:none;background:none;margin:0}

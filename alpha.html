@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f2a44">
+<title>α-доли форм кислот и оснований — справочник для олимпиад</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/stats.css">
+<link rel="stylesheet" href="assets/alpha.css">
+</head>
+<body>
+<header class="top"><a href="./" aria-label="К оглавлению">← Справочник</a><h1>α-доли форм от pH</h1></header>
+<main class="stats">
+  <section class="card2">
+    <div class="field"><label for="subs">Кислота или основание (константы из справочника)</label><select id="subs"></select></div>
+    <div id="customBox" hidden><div class="field"><label for="customPka">Свои pKa через «;» (от 1 до 6 ступеней, по возрастанию)</label><input id="customPka" type="text" inputmode="decimal" value="2,15; 7,20; 12,35" placeholder="например: 2,15; 7,20; 12,35"></div></div>
+    <div class="infoBox" id="info"></div>
+  </section>
+  <section class="card2">
+    <div class="chartbox tall"><canvas id="chart"></canvas></div>
+    <div class="phrow"><label for="phRange">pH</label><input type="range" id="phRange" min="0" max="14" step="0.01" value="7"><output id="phOut">7,00</output></div>
+    <label class="chk"><input type="checkbox" id="logMode"> логарифмическая шкала α</label>
+    <div id="dom" class="infoBox"></div>
+    <div id="forms" class="forms"></div>
+    <p class="hint">Тяните курсор по графику или двигайте ползунок. Пунктирные вертикали — pKa (точки, где соседние формы равны, α = 0,5 для одноосновной). Ссылка в адресной строке сохраняет выбор.</p>
+  </section>
+  <details class="card2" id="theory"><summary>Как это считается</summary><div id="theoryBody" class="theory"><p class="hint">Загрузка…</p></div></details>
+</main>
+<footer class="foot">Константы диссоциации лежат в <a href="data/reference.json">data/reference.json</a> (источник — памятки авторов) и пока не сверены.</footer>
+<script src="assets/vendor/chart.umd.js"></script>
+<script src="assets/site.js"></script>
+<script src="assets/alpha.js"></script>
+</body>
+</html>

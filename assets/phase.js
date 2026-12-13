@@ -37,7 +37,7 @@
   };
   // кривые: для обычных веществ (n: CO2, N2) и I2
   function curveSub(id, T) { return id === 'I2' ? cc('I2.sub.A', 'I2.sub.B', T) : cc(id + '.sub.A', id + '.sub.B', T); }
-  function curveVap(id, T) { return id === 'I2' || id === 'CO2' ? cc(id + '.vap.A', id + '.vap.B', T) : wagner(id, T); }
+  function curveVap(id, T) { return id === 'I2' || id === 'CO2' || id === 'N2' ? cc(id + '.vap.A', id + '.vap.B', T) : wagner(id, T); }
   function meltT(id, P) { // температура плавления при давлении P
     if (id === 'H2O') { if (P <= vP('H2O.Pt')) return v('H2O.Tt'); if (P >= h2oMeltP(v('H2O.melt.Tmin'))) return v('H2O.melt.Tmin'); return bisect(function (T) { return h2oMeltP(T) - P; }, v('H2O.melt.Tmin') - 5, v('H2O.Tt') + 1); }
     if (id === 'I2') return v('I2.Tt') + v('I2.melt.slope') * (P - vP('I2.Pt')) / 1e6;
@@ -94,7 +94,7 @@
     if (T < cDL(P)) return T < cGDT(P) ? 'diamond' : 'graphite';
     return 'liquid';
   }
-  var LABEL = { solid: 'твёрдое', liquid: 'жидкость', gas: 'газ', sc: 'сверхкрит. флюид', alpha: 'α-S', beta: 'β-S', graphite: 'графит', diamond: 'алмаз' };
+  var LABEL = { solid: 'твёрдое', liquid: 'жидкость', gas: 'газ', sc: 'сверхкрит.', alpha: 'α-S', beta: 'β-S', graphite: 'графит', diamond: 'алмаз' };
 
   // границы для вывода: список линий в виде массива точек [T,P] и подписей
   function lines(id) {
@@ -121,7 +121,7 @@
     S = SUB[id];
     var Tt = v(id + '.Tt'), Pt = vP(id + '.Pt'), c = S.crit();
     seg('твёрдое ⇄ газ (сублимация)', id === 'H2O' ? h2oSub : function (T) { return curveSub(id, T); }, S.T[0], Tt, id === 'H2O' ? 'формула Мёрфи–Купа' : 'ln(P/Па) = ' + f2(v(id + '.sub.A')) + ' − ' + f2(v(id + '.sub.B')) + '/T (Клапейрон–Клаузиус)');
-    seg('жидкость ⇄ газ (испарение)', id === 'H2O' ? function (T) { return wagner('H2O', T); } : function (T) { return curveVap(id, T); }, Tt, c.T, id === 'I2' || id === 'CO2' ? 'ln(P/Па) = ' + f2(v(id + '.vap.A')) + ' − ' + f2(v(id + '.vap.B')) + '/T (Клапейрон–Клаузиус)' : 'уравнение Вагнера');
+    seg('жидкость ⇄ газ (испарение)', id === 'H2O' ? function (T) { return wagner('H2O', T); } : function (T) { return curveVap(id, T); }, Tt, c.T, id === 'I2' || id === 'CO2' || id === 'N2' ? 'ln(P/Па) = ' + f2(v(id + '.vap.A')) + ' − ' + f2(v(id + '.vap.B')) + '/T (Клапейрон–Клаузиус)' : 'уравнение Вагнера');
     if (id === 'H2O') seg('твёрдое ⇄ жидкость (плавление)', h2oMeltP, v('H2O.melt.Tmin'), Tt, 'уравнение IAPWS (наклон отрицательный)');
     else if (id === 'I2') segPT('твёрдое ⇄ жидкость (плавление)', function (P) { return meltT('I2', P); }, Pt, S.P[1], 'T ≈ ' + f2(Tt) + ' + ' + v('I2.melt.slope') + '·P (МПа)');
     else segPT('твёрдое ⇄ жидкость (плавление)', function (P) { return simonT(id, P); }, Pt, S.P[1], 'уравнение Саймона–Глатцеля');
@@ -296,6 +296,7 @@
     for (y = 0; y < PH; y += 2) for (x = 0; x < PW; x += 2) { var k = idx[y * PW + x]; cnt[k] = (cnt[k] || 0) + 1; (cand[k] = cand[k] || []).push([x, y]); }
     // подпись — в точке области, наиболее удалённой от её границ (чтобы надпись помещалась внутри)
     function clear(x0, y0, k) { var lim = 70; for (var rr = 2; rr <= lim; rr += 2) { for (var an = 0; an < 12; an++) { var qx = Math.round(x0 + rr * Math.cos(an * Math.PI / 6)), qy = Math.round(y0 + rr * Math.sin(an * Math.PI / 6)); if (qx < 0 || qy < 0 || qx >= PW || qy >= PH || idx[qy * PW + qx] !== k) return rr; } } return lim + 2; }
+    c.save(); c.beginPath(); c.rect(PL, PT, PW, PH); c.clip();
     c.fillStyle = '#1f2a44'; c.textAlign = 'center'; c.textBaseline = 'middle';
     Object.keys(cnt).forEach(function (k) {
       if (cnt[k] < 60) return;
@@ -303,10 +304,22 @@
       c.font = '600 ' + fs + 'px system-ui,sans-serif';
       var half = c.measureText(txt).width / 2 + 3;
       cand[k].forEach(function (q) { if (q[0] < half || q[0] > PW - half) return; var rr = clear(q[0], q[1], k); if (rr > bestR) { bestR = rr; bx = q[0]; by = q[1]; } });
-      if (bestR < 0) { bx = cand[k][0][0]; by = cand[k][0][1]; }
+      if (bestR < 0 && txt.length > 8) { txt = 'сверхкрит.'; half = c.measureText(txt).width / 2 + 3; cand[k].forEach(function (q) { if (q[0] < half || q[0] > PW - half) return; var rr = clear(q[0], q[1], k); if (rr > bestR) { bestR = rr; bx = q[0]; by = q[1]; } }); }
+      if (k === 'sc' && bestR < 7) { // узкая полоса сверхкритической области — подпись вертикально
+        var sc2 = cand[k], top = 1e9, bot = -1e9, sx = 0;
+        sc2.forEach(function (q) { if (q[1] < top) top = q[1]; if (q[1] > bot) bot = q[1]; sx += q[0]; });
+        var mx = sx / sc2.length, vt = 'сверхкрит. флюид';
+        c.font = '600 11px system-ui,sans-serif';
+        if (bot - top <= c.measureText(vt).width + 8) vt = 'сверхкрит.';
+        if (bot - top <= c.measureText(vt).width + 8) { c.font = '600 9px system-ui,sans-serif'; vt = 'сверхкр.'; }
+        if (bot - top > c.measureText(vt).width + 6) { c.save(); c.translate(PL + mx, PT + (top + bot) / 2); c.rotate(-Math.PI / 2); c.fillText(vt, 0, 0); c.restore(); }
+        return;
+      }
+      if (bestR < 0) return; // не помещается — подпись только в легенде
       if (bestR >= 0 && bestR < 7 && txt.length > 3) return; // слишком узкая область — подпись только в легенде
       c.fillText(txt, PL + bx, PT + by);
     });
+    c.restore();
     // путь
     if (path !== 'none') {
       c.save(); c.beginPath(); c.rect(PL, PT, PW, PH); c.clip(); c.strokeStyle = '#c0392b'; c.lineWidth = 1.6; c.setLineDash([6, 4]); c.beginPath();

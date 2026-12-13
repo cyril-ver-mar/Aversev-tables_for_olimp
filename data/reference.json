@@ -19,7 +19,8 @@
  "S-pub-stab": {"cite":"Ступенчатые константы устойчивости комплексов: опубликованные таблицы (критические сводки IUPAC / NIST Standard Reference Database 46; CRC Handbook)","url":"https://en.wikipedia.org/wiki/Stability_constants_of_complexes","license":"опубликованные данные; внесены по памяти, сверить"},
  "S-pub-thermo": {"cite":"Wagman D.D. et al. NBS Tables of Chemical Thermodynamic Properties (1982); CRC Handbook of Chemistry and Physics; Bard A.J., Parsons R., Jordan J. Standard Potentials in Aqueous Solution (1985); Pourbaix M. Atlas of Electrochemical Equilibria (1966)","url":"","license":"опубликованные научные данные (факты), без копирования таблиц целиком"},
  "S-pub-phase": {"cite":"NIST Chemistry WebBook; IAPWS (вода, CO₂); Span R., Wagner W. (CO₂); справочные данные по фазовым диаграммам серы, углерода и сплавов Pb–Sn, Bi–Cd","url":"https://webbook.nist.gov","license":"опубликованные научные данные (факты)"},
- "S-pub-eq": {"cite":"NIST Chemistry WebBook; CRC Handbook of Chemistry and Physics; стандартные термодинамические величины при 298,15 K","url":"https://webbook.nist.gov","license":"опубликованные научные данные (факты)"}
+ "S-pub-eq": {"cite":"NIST Chemistry WebBook; CRC Handbook of Chemistry and Physics; стандартные термодинамические величины при 298,15 K","url":"https://webbook.nist.gov","license":"опубликованные научные данные (факты)"},
+ "S-iaea-lc": {"cite":"IAEA Nuclear Data Section, LiveChart of Nuclides (данные ENSDF/NUBASE2020)","url":"https://nds.iaea.org/relnsd/vcharthtml/VChartHTML.html","license":"данные МАГАТЭ для использования с указанием источника"}
 },
 "values": {
  "r.Na+.VI": {"name":"Эффективный ионный радиус Na+, КЧ VI","value":1.02,"unit":"Å","source":"S-shannon","note":"Шеннон, 1976","verified":false},
@@ -991,6 +992,22 @@
  "eq.SO2(г)": {"name":"Термоданные SO2(г)","H":-296.8,"S":248.2,"unit":"H: кДж/моль; S: Дж/(моль·К)","source":"S-memo","note":"из памятки (thermo.H.SO2(г), thermo.S.SO2(г))","state":"г","verified":false},
  "eq.SO3(г)": {"name":"Термоданные SO3(г)","H":-395.7,"S":256.8,"unit":"H: кДж/моль; S: Дж/(моль·К)","source":"S-memo","note":"из памятки (thermo.H.SO3(г), thermo.S.SO3(г))","state":"г","verified":false},
  "eq.SiO2(тв)": {"name":"Термоданные SiO2(тв) (кварц)","H":-910.7,"S":41.5,"unit":"H: кДж/моль; S: Дж/(моль·К)","source":"S-memo","note":"из памятки (thermo.H.SiO2(тв), thermo.S.SiO2(тв))","state":"тв","verified":false},
- "eq.ZnO(тв)": {"name":"Термоданные ZnO(тв)","H":-348.3,"S":43.6,"unit":"H: кДж/моль; S: Дж/(моль·К)","source":"S-memo","note":"из памятки (thermo.H.ZnO(тв), thermo.S.ZnO(тв))","state":"тв","verified":false}
+ "eq.ZnO(тв)": {"name":"Термоданные ZnO(тв)","H":-348.3,"S":43.6,"unit":"H: кДж/моль; S: Дж/(моль·К)","source":"S-memo","note":"из памятки (thermo.H.ZnO(тв), thermo.S.ZnO(тв))","state":"тв","verified":false},
+ "ph.N2.vap.A": {"name":"N₂: испарение, A","value":20.6508,"unit":"","source":"S-pub-phase","note":"ln(P/Па) = A − B/T; прямая Клапейрона–Клаузиуса через тройную (63,151 K; 12,52 кПа) и критическую (126,192 K; 3,3958 МПа) точки","verified":false},
+ "ph.N2.vap.B": {"name":"N₂: испарение, B = ΔHисп/R","value":708.28,"unit":"K","source":"S-pub-phase","note":"подобрано по тройной и критической точкам","verified":false},
+ "nuc.C14.t12": {"name":"Период полураспада C-14","value":"5700","unit":"Y","source":"S-iaea-lc","note":"как в LiveChart; в секундах: 179874000000","verified":false},
+ "nuc.H3.t12": {"name":"Период полураспада H-3","value":"12.32","unit":"Y","source":"S-iaea-lc","note":"как в LiveChart; в секундах: 388781000","verified":false},
+ "nuc.Sr90.t12": {"name":"Период полураспада Sr-90","value":"28.91","unit":"Y","source":"S-iaea-lc","note":"как в LiveChart; в секундах: 912311000","verified":false},
+ "nuc.Co60.t12": {"name":"Период полураспада Co-60","value":"1925.28","unit":"d","source":"S-iaea-lc","note":"как в LiveChart; в секундах: 166344000","verified":false},
+ "nuc.Cs137.t12": {"name":"Период полураспада Cs-137","value":"30.08","unit":"Y","source":"S-iaea-lc","note":"как в LiveChart; в секундах: 949232000","verified":false},
+ "nuc.I131.t12": {"name":"Период полураспада I-131","value":"8.0252","unit":"d","source":"S-iaea-lc","note":"как в LiveChart; в секундах: 693377","verified":false},
+ "nuc.Rn222.t12": {"name":"Период полураспада Rn-222","value":"3.8235","unit":"d","source":"S-iaea-lc","note":"как в LiveChart; в секундах: 330350","verified":false},
+ "nuc.Ra226.t12": {"name":"Период полураспада Ra-226","value":"1600","unit":"Y","source":"S-iaea-lc","note":"как в LiveChart; в секундах: 50491100000","verified":false},
+ "nuc.U235.t12": {"name":"Период полураспада U-235","value":"7.04E+8","unit":"Y","source":"S-iaea-lc","note":"как в LiveChart; в секундах: 22216100000000000","verified":false},
+ "nuc.U238.t12": {"name":"Период полураспада U-238","value":"4.468E9","unit":"Y","source":"S-iaea-lc","note":"как в LiveChart; в секундах: 140996000000000000","verified":false},
+ "nuc.Th232.t12": {"name":"Период полураспада Th-232","value":"1.40E10","unit":"Y","source":"S-iaea-lc","note":"как в LiveChart; в секундах: 441797000000000000","verified":false},
+ "nuc.K40.t12": {"name":"Период полураспада K-40","value":"1.248E+9","unit":"Y","source":"S-iaea-lc","note":"как в LiveChart; в секундах: 39383000000000000","verified":false},
+ "nuc.Tc99.t12": {"name":"Период полураспада Tc-99","value":"2.111E+5","unit":"Y","source":"S-iaea-lc","note":"как в LiveChart; в секундах: 6661670000000","verified":false},
+ "nuc.Pu239.t12": {"name":"Период полураспада Pu-239","value":"24110","unit":"Y","source":"S-iaea-lc","note":"как в LiveChart; в секундах: 760837000000","verified":false}
 }
 }

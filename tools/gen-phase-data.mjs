@@ -49,10 +49,8 @@ add('N2.Pt', 'N₂: тройная точка, P', 12.52, 'кПа');
 add('N2.Tc', 'N₂: критическая точка, T', 126.192, 'K');
 add('N2.Pc', 'N₂: критическая точка, P', 3.3958, 'МПа');
 add('N2.Tb', 'N₂: температура кипения при 101,325 кПа', 77.355, 'K');
-add('N2.wag.a1', 'N₂: коэффициент уравнения Вагнера a1', -6.12445284, '');
-add('N2.wag.a2', 'N₂: коэффициент уравнения Вагнера a2', 1.2632722, '');
-add('N2.wag.a3', 'N₂: коэффициент уравнения Вагнера a3', -0.765910082, '');
-add('N2.wag.a4', 'N₂: коэффициент уравнения Вагнера a4', -1.77570564, '');
+add('N2.vap.A', 'N₂: испарение, A', 20.6508, '', 'ln(P/Па) = A − B/T; прямая Клапейрона–Клаузиуса через тройную (63,151 K; 12,52 кПа) и критическую (126,192 K; 3,3958 МПа) точки');
+add('N2.vap.B', 'N₂: испарение, B = ΔHисп/R', 708.28, 'K', 'подобрано по тройной и критической точкам');
 add('N2.sub.A', 'N₂: сублимация, A', 22.737, '', 'ln(P/Па); оценка по тройной точке и ΔHсуб ≈ 7 кДж/моль, проверить');
 add('N2.sub.B', 'N₂: сублимация, B', 840, 'K', 'ln P = A − B/T');
 add('N2.melt.a', 'N₂: плавление, коэффициент Саймона a', 160, 'МПа', 'приближённая оценка, проверить');
@@ -115,5 +113,5 @@ add('bin.BiCd.saB', 'Bi–Cd: граница твёрдого раствора �
 const one = o => '{' + Object.keys(o).map(k => JSON.stringify(k) + ':' + JSON.stringify(o[k])).join(',') + '}';
 const block = o => '{\n' + Object.keys(o).map(k => ' ' + JSON.stringify(k) + ': ' + one(o[k])).join(',\n') + '\n}';
 fs.writeFileSync(P, '{\n"_format": ' + JSON.stringify(ref._format) + ',\n"sources": ' + block(ref.sources) + ',\n"values": ' + block(ref.values) + '\n}\n');
-for (const k of ['ph.CO2.wag.a1', 'ph.CO2.wag.a2', 'ph.CO2.wag.a3', 'ph.CO2.wag.a4']) delete V[k]; // CO₂: пар описан прямой Клапейрона–Клаузиуса
+for (const k of ['ph.CO2.wag.a1', 'ph.CO2.wag.a2', 'ph.CO2.wag.a3', 'ph.CO2.wag.a4', 'ph.N2.wag.a1', 'ph.N2.wag.a2', 'ph.N2.wag.a3', 'ph.N2.wag.a4']) delete V[k]; // CO₂: пар описан прямой Клапейрона–Клаузиуса
 console.log('ph.*:', Object.keys(V).filter(k => k.startsWith('ph.')).length);

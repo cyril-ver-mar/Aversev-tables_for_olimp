@@ -188,7 +188,7 @@
     var ap = activeParts();
     $('eqLine').textContent = eqText();
     $('qInputs').innerHTML = ap.map(function (i) { var p = rx.parts[i]; return '<div class="kf"><label for="q_' + i + '">' + (p.nu < 0 ? '' : '') + html(label(p.id)) + ', ' + unitOf(p) + '</label><input id="q_' + i + '" type="text" inputmode="decimal" value="' + (p.nu < 0 ? '1' : '0,1') + '"></div>'; }).join('');
-    $('nInputs').innerHTML = rx.parts.map(function (p, i) { return '<div class="kf"><label for="n_' + i + '">' + html(label(p.id)) + ', моль</label><input id="n_' + i + '" type="text" inputmode="decimal" value="' + (p.nu < 0 ? '1' : '0') + '"></div>'; }).join('');
+    $('nInputs').innerHTML = rx.parts.map(function (p, i) { return '<div class="kf"><label for="n_' + i + '">' + html(label(p.id)) + ', моль</label><input id="n_' + i + '" type="text" inputmode="decimal" value="' + (p.nu < 0 ? String(Math.abs(p.nu)).replace('.', ',') : '0') + '"></div>'; }).join('');
     $('pWrap').hidden = rx.type !== 'gas'; $('vWrap').hidden = rx.type === 'gas';
     $('qInputs').oninput = update; $('nInputs').oninput = update;
   }
@@ -218,7 +218,18 @@
       var rows = rx.parts.map(function (p, i) { var extra = p.ph === 'g' && tot > 0 ? '<td>' + fnum(e.n[i] / tot * 100, 2) + ' %</td><td>' + fnum(e.n[i] / tot * P, 4) + '</td>' : (p.ph === 'aq' ? '<td>—</td><td>' + fnum(e.n[i] / V, 4) + '</td>' : '<td>—</td><td>—</td>'); return '<tr><td>' + html(label(p.id)) + '</td><td>' + fnum(n0[i], 3) + '</td><td>' + fnum(e.n[i], 4) + '</td>' + extra + '</tr>'; }).join('');
       var ext = '';
       var lim = rx.parts.filter(function (p) { return p.nu < 0; })[0];
-      $('eres').innerHTML = '<p>Степень превращения ξ = ' + fnum(e.xi, 4) + ' моль (на записанное уравнение).</p><div class="tw"><table class="dt"><tr><th>Вещество</th><th>n₀, моль</th><th>n равн., моль</th><th>' + (rx.type === 'gas' ? 'доля (газ)' : '—') + '</th><th>' + (rx.type === 'gas' ? 'p, бар' : 'c, моль/л') + '</th></tr>' + rows + '</table></div>';
+      var note = '';
+      if (Math.abs(e.xi) < 1e-4) {
+        var het = rx.parts.some(function (p) { return p.ph === 's' || p.ph === 'l'; });
+        var onlyReact = rx.parts.every(function (p, i) { return p.nu < 0 || n0[i] <= 0; });
+        if (onlyReact && het && core.K(rx, T) < 1e-2) note = '<p class="hint">Реакция почти не идёт: K очень мала, поэтому равновесие целиком смещено к исходным веществам. Нагрейте систему (повысьте T) — для эндотермического разложения равновесие сместится вправо, и продукты появятся.</p>';
+        else if (onlyReact) note = '<p class="hint">При этих условиях реакция почти не идёт в прямом направлении: равновесие смещено к исходным веществам.</p>';
+        else note = '<p class="hint">Состав почти не изменился: система уже близка к равновесию или реакция почти не идёт.</p>';
+      } else if (e.xi > 0) {
+        var lim = Math.min.apply(null, rx.parts.map(function (p, i) { return p.nu < 0 ? n0[i] / -p.nu : Infinity; }));
+        if (isFinite(lim) && e.xi > 0.999 * lim) note = '<p class="hint">Реакция идёт практически до конца: K очень велика, реагенты почти полностью превращаются в продукты.</p>';
+      }
+            $('eres').innerHTML = '<p>Степень превращения ξ = ' + fnum(e.xi, 4) + ' моль (на записанное уравнение).</p>' + note + '<div class="tw"><table class="dt"><tr><th>Вещество</th><th>n₀, моль</th><th>n равн., моль</th><th>' + (rx.type === 'gas' ? 'доля (газ)' : '—') + '</th><th>' + (rx.type === 'gas' ? 'p, бар' : 'c, моль/л') + '</th></tr>' + rows + '</table></div>';
     }
     // Ле Шателье
     var s = '<b>Принцип Ле Шателье для этой реакции.</b><br>';

@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f2a44">
+<title>Карта нуклидов — справочник для олимпиад</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/stats.css">
+<link rel="stylesheet" href="assets/alpha.css">
+<link rel="stylesheet" href="assets/kinetics.css">
+<link rel="stylesheet" href="assets/nuclides.css">
+</head>
+<body>
+<header class="top"><a href="./" aria-label="К оглавлению">← Справочник</a><h1>Карта нуклидов</h1></header>
+<main class="stats">
+  <section class="card2">
+    <div class="rowb"><label for="colorMode">Цвет</label><select id="colorMode"><option value="decay">по основному виду распада</option><option value="hl">по периоду полураспада</option></select></div>
+    <label class="chk"><input type="checkbox" id="showChain" checked> показывать цепочку распада стрелками</label>
+    <div class="rowb"><label for="find">Найти</label><input id="find" type="text" placeholder="U-238" aria-label="Нуклид, например U-238"><button type="button" class="btn" id="btnFind">Найти</button></div>
+    <p class="hint" id="findMsg"></p>
+    <div class="series" id="series"></div>
+  </section>
+  <section class="card2">
+    <h2>Карта N–Z</h2>
+    <div class="zbar"><button type="button" class="btn" id="btnOut" aria-label="Уменьшить">−</button><button type="button" class="btn" id="btnIn" aria-label="Увеличить">+</button><button type="button" class="btn" id="btnAll">Вся карта</button></div>
+    <div id="plot"><canvas id="cv" aria-label="Карта нуклидов N–Z"></canvas></div>
+    <div id="legend" class="legend"></div>
+    <p class="hint">По горизонтали — число нейтронов N, по вертикали — число протонов Z. Перетаскивайте карту, масштабируйте щипком (или колесом), коснитесь нуклида.</p>
+    <div class="infoBox" id="info">Коснитесь нуклида на карте или выберите ряд распада.</div>
+  </section>
+  <section class="card2"><h2>Цепочка распада</h2><div id="chainBox"><p class="hint">Выберите нуклид — здесь появится его цепочка до стабильного.</p></div></section>
+  <section class="card2" id="batSec" hidden><h2>Активность членов цепочки (Бейтман)</h2><div class="chartbox"><canvas id="chartBat"></canvas></div><p class="hint">В начале весь образец — первый нуклид цепочки; показаны активности λN относительно начальной активности первого члена. Учитывается только основной вид распада.</p></section>
+  <details class="card2" id="theory"><summary>Как это считается</summary><div id="theoryBody" class="theory"><p class="hint">Загрузка…</p></div></details>
+</main>
+<footer class="foot">Данные: IAEA LiveChart of Nuclides (основные состояния), <a href="data/nuclides.json">data/nuclides.json</a>. Периоды полураспада приведены как в источнике.</footer>
+<script src="assets/vendor/chart.umd.js"></script>
+<script src="assets/site.js"></script>
+<script src="assets/nuclides.js"></script>
+</body>
+</html>

@@ -35,6 +35,10 @@
 | `pb.G.*` | ΔfG° видов для диаграмм Пурбе (кДж/моль; часть выведена из E°, ПР, Ka памятки) | `tools/gen-pourbaix-data.mjs` (S-memo, S-pub-thermo) |
 | `ph.*` | константы фазовых диаграмм: тройные и критические точки, коэффициенты Вагнера, Клапейрона–Клаузиуса, Саймона, бинарные эвтектики | `tools/gen-phase-data.mjs` (S-pub-phase) |
 | `eq.*` | ΔfH° и S° веществ для калькулятора равновесий (поля H и S) | `tools/gen-equilibrium-data.mjs` (S-memo, S-pub-eq) |
+| `nuc.*` | избранные периоды полураспада (C-14, U-238 и др.) | IAEA LiveChart (S-iaea-lc) |
 | `stat.t.*`, `stat.q.*`, `stat.g.*` | критические значения: t Стьюдента, Q Дина–Дикси, Граббс | `tools/gen-stat-tables.mjs` (в памятках таблиц нет) |
 
 Ключи `orb.* … cf.*` создаёт `node tools/gen-orbital-data.mjs`. Ключи `stat.*` создаёт `node tools/gen-stat-tables.mjs` (остальные ключи не трогает). Остальное внесено из памяток один раз; сами памятки (`.docx`) в репозиторий не кладутся.
+
+## data/nuclides.json
+Карта нуклидов (основные состояния, 3386 записей): компактный массив `nuclides`, каждая запись — [Z, N, символ, период полураспада в секундах, стабилен (1/0), период как в источнике, единица, распады [[вид, %], …], Qα, Qβ−, Q(EC) в кэВ]. Создаётся `node tools/gen-nuclides.mjs` из IAEA LiveChart of Nuclides (https://nds.iaea.org/relnsd/v1/data?fields=ground_states&nuclides=all; данные ENSDF/NUBASE2020). Источник: IAEA Nuclear Data Section; использовать с указанием источника. Размер около 230 КБ (около 68 КБ в gzip).

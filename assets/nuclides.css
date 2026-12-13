@@ -1,0 +1,16 @@
+#plot{width:100%}
+#plot canvas{display:block;max-width:100%;touch-action:none;cursor:crosshair;border:1px solid var(--line);border-radius:6px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 10px;margin:8px 0;font-size:13px}
+.chip{display:inline-flex;align-items:center;gap:5px}
+.chip i{width:14px;height:14px;border-radius:3px;border:1px solid rgba(0,0,0,.35);display:inline-block}
+.card2 h2{font-size:16px;margin:0 0 8px}
+.chk{display:flex;gap:8px;align-items:center;margin:8px 0;font-size:14px}
+.series{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.series .btn{font-size:13px;padding:6px 9px;min-height:36px}
+.zbar{display:flex;gap:6px;margin-bottom:6px}
+.zbar .btn{min-width:44px;min-height:36px}
+#find{flex:1;min-width:0;font-size:16px;padding:7px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.big{font-size:20px}
+.chainline{line-height:1.9;font-size:15px;word-break:break-word}
+.cn{font-weight:600}
+.cm{color:#555;font-size:13px}

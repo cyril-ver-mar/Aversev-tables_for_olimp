@@ -1,0 +1,9 @@
+#plot{width:100%}
+#plot canvas{display:block;max-width:100%;touch-action:manipulation;cursor:crosshair;border-radius:6px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 10px;margin:8px 0;font-size:13px}
+.chip{display:inline-flex;align-items:center;gap:5px}
+.chip i{width:14px;height:14px;border-radius:3px;border:1px solid rgba(0,0,0,.35);display:inline-block}
+.chip.none{opacity:.5}
+.tin{max-width:160px}
+.rx{font-weight:600}
+#toggles .chk{display:flex;gap:8px;align-items:flex-start;margin:6px 0;font-size:14px}

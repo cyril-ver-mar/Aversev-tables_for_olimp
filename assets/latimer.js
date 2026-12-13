@@ -213,7 +213,7 @@ function mdToHtml(src) {
       var x = xs.getPixelForValue(p.ox), y = ys.getPixelForValue(p.y), n = dg.nodes[i];
       g.beginPath(); g.arc(x, y, sel.indexOf(i) >= 0 ? 7 : 5, 0, 7);
       g.fillStyle = n.disp ? '#c0392b' : (i === dg.stable ? '#1a8a4a' : '#1f4fa8'); g.fill();
-      g.fillStyle = '#1f2a44'; g.fillText(p.label, Math.min(Math.max(x, xs.left + 24), xs.right - 24), y - 10);
+      g.fillStyle = (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches) ? '#e6eaf2' : '#1f2a44'; g.fillText(p.label, Math.min(Math.max(x, xs.left + 24), xs.right - 24), y - 10);
     });
     g.restore();
   } };
@@ -259,3 +259,4 @@ function mdToHtml(src) {
   }
 })();
 function html(s) { return String(s).replace(/[&<>]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]; }); }
+  if (typeof Chart !== 'undefined' && typeof window !== 'undefined' && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches) { Chart.defaults.color = '#c9d2e3'; Chart.defaults.borderColor = 'rgba(201,210,227,0.25)'; }

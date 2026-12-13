@@ -209,14 +209,14 @@ function html(s) { return String(s).replace(/[&<>]/g, function (c) { return { '&
     var dir = leftIsAnode ? 1 : -1; // электроны во внешней цепи от анода к катоду
     var x1 = dir > 0 ? 120 : 220, x2 = dir > 0 ? 220 : 120;
     s += '<line x1="' + x1 + '" y1="14" x2="' + x2 + '" y2="14" stroke="#c0392b" stroke-width="2.5"/><polygon points="' + x2 + ',14 ' + (x2 - dir * 9) + ',9 ' + (x2 - dir * 9) + ',19" fill="#c0392b"/>';
-    s += '<text x="170" y="9" text-anchor="middle" font-size="11" fill="#c0392b">e⁻</text>';
+    s += '<text class="sv-card sv-red" x="170" y="9" text-anchor="middle" font-size="11">e⁻</text>';
     // ионы в мостике
-    s += '<text x="170" y="122" text-anchor="middle" font-size="10" fill="#1a8a4a">мостик</text>';
-    s += '<text x="170" y="134" text-anchor="middle" font-size="10" fill="#1a8a4a">анионы ← | → катионы</text>';
-    s += '<text x="77" y="160" text-anchor="middle" font-size="12" font-weight="600">' + esc(leftLab) + '</text>';
-    s += '<text x="263" y="160" text-anchor="middle" font-size="12" font-weight="600">' + esc(rightLab) + '</text>';
-    s += '<text x="77" y="182" text-anchor="middle" font-size="11" fill="' + (leftIsAnode ? '#c0392b' : '#1f4fa8') + '">' + (leftIsAnode ? 'анод (−)' : 'катод (+)') + '</text>';
-    s += '<text x="263" y="182" text-anchor="middle" font-size="11" fill="' + (!leftIsAnode ? '#c0392b' : '#1f4fa8') + '">' + (!leftIsAnode ? 'анод (−)' : 'катод (+)') + '</text>';
+    s += '<text x="170" y="122" text-anchor="middle" font-size="10" class="sv-green">мостик</text>';
+    s += '<text x="170" y="134" text-anchor="middle" font-size="10" class="sv-green">анионы ← | → катионы</text>';
+    s += '<text class="sv-in" x="77" y="160" text-anchor="middle" font-size="12" font-weight="600">' + esc(leftLab) + '</text>';
+    s += '<text class="sv-in" x="263" y="160" text-anchor="middle" font-size="12" font-weight="600">' + esc(rightLab) + '</text>';
+    s += '<text class="sv-card ' + (leftIsAnode ? "sv-red" : "sv-blue") + '" x="77" y="182" text-anchor="middle" font-size="11">' + (leftIsAnode ? 'анод (−)' : 'катод (+)') + '</text>';
+    s += '<text class="sv-card ' + (!leftIsAnode ? "sv-red" : "sv-blue") + '" x="263" y="182" text-anchor="middle" font-size="11">' + (!leftIsAnode ? 'анод (−)' : 'катод (+)') + '</text>';
     return s + '</svg>';
   }
   function elLabel(key) {
@@ -323,3 +323,4 @@ function html(s) { return String(s).replace(/[&<>]/g, function (c) { return { '&
     });
   }
 })();
+  if (typeof Chart !== 'undefined' && typeof window !== 'undefined' && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches) { Chart.defaults.color = '#c9d2e3'; Chart.defaults.borderColor = 'rgba(201,210,227,0.25)'; }

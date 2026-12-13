@@ -9,3 +9,22 @@
 .tap ul{padding-left:18px;margin:4px 0}
 .steps{font-size:13.5px;color:#3a4558;margin-top:4px}
 .ok{color:#1a8a4a}.no{color:#c0392b}
+
+/* Контраст текста: WCAG AA ≥ 4,5:1 в светлой и тёмной теме */
+.kf label,.hint{color:var(--mut)}
+.steps{color:var(--ink)}
+input,select,textarea{color:var(--ink);background-color:var(--card)}
+input::placeholder{color:var(--mut);opacity:1}
+button.mini{color:var(--ink);background:var(--card)}
+.foot a,footer a{color:var(--acc2)}
+.ok{color:#146c36}.no{color:#a5281b}
+svg.cell text.sv-in{fill:#1d2433}
+svg.cell text.sv-green{fill:#146c36}
+svg.cell text.sv-red{fill:#a5281b}
+svg.cell text.sv-blue{fill:#1f4fa8}
+@media(prefers-color-scheme:dark){
+.chips button.on,.btn{background:#8fb4ff;border-color:#8fb4ff;color:#0b0f18}
+.ok{color:#5fd68f}.no{color:#ff8a7a}
+svg.cell text.sv-card.sv-red{fill:#ff8a7a}
+svg.cell text.sv-card.sv-blue{fill:#9cbcff}
+}

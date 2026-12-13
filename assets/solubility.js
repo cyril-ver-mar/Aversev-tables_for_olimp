@@ -381,3 +381,4 @@ function html(s) { return String(s).replace(/[&<>]/g, function (c) { return { '&
   }
   SITE.json('data/reference.json').then(init).catch(function (e) { document.querySelector('main').insertAdjacentHTML('afterbegin', '<p class="warn">Ошибка загрузки данных: ' + e.message + '</p>'); });
 })();
+  if (typeof Chart !== 'undefined' && typeof window !== 'undefined' && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches) { Chart.defaults.color = '#c9d2e3'; Chart.defaults.borderColor = 'rgba(201,210,227,0.25)'; }

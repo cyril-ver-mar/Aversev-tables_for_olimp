@@ -96,3 +96,14 @@ body.vpage{display:flex;flex-direction:column;height:100vh;height:100dvh;overflo
 @media(max-width:480px){.top .tabs a{padding:5px 7px}.top h1{flex:0 1 auto}.top .navbtn{margin-left:auto}}
 @media(max-width:420px){.navbtn .navtxt{display:none}.navbtn{padding:6px 9px;font-size:16px}}
 @media(prefers-color-scheme:dark){button.btn,.btn,button.on,.chips button.on{color:#0b0f18}button.btn.alt,.btn.alt{color:var(--acc2)}}
+/* T-20: тренажёры */
+.trainer .trtask{margin:4px 0 8px}
+.trainer .trtask p{margin:4px 0}
+.trainer .kf{margin:6px 0}
+.trainer .kf label{display:block;color:var(--mut);font-size:14px}
+.trainer .trans{width:100%;max-width:260px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font-size:16px;min-height:40px}
+.trainer .trch{border:1px solid var(--line);border-radius:9px;padding:6px 10px;margin:6px 0}
+.trainer .trch label{display:flex;align-items:center;gap:8px;min-height:36px}
+.trainer .trch input{width:20px;height:20px}
+.trainer .trsol{border-top:1px solid var(--line);margin-top:8px;padding-top:4px;font-size:14px}
+.trainer .trsol li{margin:3px 0}

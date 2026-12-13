@@ -255,6 +255,7 @@ function html(s) { return String(s).replace(/[&<>]/g, function (c) { return { '&
     $('none').onclick = function () { [].forEach.call(document.querySelectorAll('.lchk'), function (c) { c.checked = DEF.indexOf(c.value) >= 0; }); update(); };
     update();
     fetch('content/ellingham-theory.md' + (window.SITE && SITE.ver ? '?v=' + SITE.ver : '')).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); }).then(function (t) { $('theoryBody').innerHTML = mdToHtml(t); }).catch(function () { $('theoryBody').innerHTML = '<p class="hint">Не удалось загрузить теорию.</p>'; });
+    if (window.OlTrainer && window.OlTasks) OlTrainer.create({ before: document.getElementById('theory'), gen: function (r) { return OlTasks.ellingham(E, r); } });
   }
   if (typeof document !== 'undefined') {
     document.addEventListener('DOMContentLoaded', function () {

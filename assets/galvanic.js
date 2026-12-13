@@ -316,6 +316,7 @@ function html(s) { return String(s).replace(/[&<>]/g, function (c) { return { '&
     document.querySelector('main').addEventListener('change', function (e) { if (e.target.tagName === 'SELECT' && /^slide/.test(e.target.id)) compute(); });
     setMode('cell');
     fetch('content/galvanic-theory.md' + (window.SITE && SITE.ver ? '?v=' + SITE.ver : '')).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); }).then(function (t) { $('theoryBody').innerHTML = mdToHtml(t); }).catch(function () { $('theoryBody').innerHTML = '<p class="hint">Не удалось загрузить теорию.</p>'; });
+    if (window.OlTrainer && window.OlTasks) OlTrainer.create({ before: document.getElementById('theory'), gen: function (r) { return OlTasks.galvanic(G, r); } });
   }
   if (typeof document !== 'undefined') {
     document.addEventListener('DOMContentLoaded', function () {

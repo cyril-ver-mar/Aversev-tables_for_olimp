@@ -133,7 +133,7 @@
   function fnum(x, d) { return x.toFixed(d).replace('.', ',').replace('-', '−'); }
   var CAT = { stable: ['стабильный', '#2b2b2b'], bm: ['β⁻', '#3b6fd8'], bp: ['β⁺ / ЭЗ', '#e0564f'], alpha: ['α', '#f0c020'], sf: ['спонтанное деление', '#5cb85c'], pn: ['p / n', '#9b59b6'], other: ['другой', '#aaaaaa'], unknown: ['нет данных', '#dddddd'] };
   var MODE_RU = { 'B-': 'β⁻', '2B-': '2β⁻', 'B-N': 'β⁻n', 'B-2N': 'β⁻2n', 'EC+B+': 'ЭЗ/β⁺', 'EC': 'ЭЗ', 'B+': 'β⁺', 'A': 'α', 'SF': 'спонтанное деление', 'P': 'p', '2P': '2p', 'N': 'n', '2N': '2n', 'ECP': 'ЭЗ+p', 'B+P': 'β⁺p', 'IT': 'изомерный переход' };
-  function modeRu(m) { return MODE_RU[m] || m; }
+  function modeRu(m) { if (MODE_RU[m]) return MODE_RU[m]; var c = /^\{?\+?(\d+)\}?([A-Za-z]+)$/.exec(m); if (c) return 'кластер ' + sup(c[1]) + c[2].charAt(0) + c[2].slice(1).toLowerCase(); if (m === 'B-A') return 'β⁻α'; if (m === 'ECSF') return 'ЭЗ + деление'; return m; }
   var SUP = '⁰¹²³⁴⁵⁶⁷⁸⁹';
   function sup(n) { return String(n).replace(/\d/g, function (c) { return SUP[+c]; }); }
   function nucName(o) { return sup(o.a) + o.sym; }
@@ -177,9 +177,10 @@
     }
     // цепочка
     if (showChain && chainList.length > 1 && s > 2) {
-      ctx.strokeStyle = '#111'; ctx.fillStyle = '#111'; ctx.lineWidth = Math.max(1.2, s * 0.12);
+      ctx.lineWidth = Math.max(1.6, s * 0.14);
       for (i = 0; i < chainList.length - 1; i++) {
-        var a = chainList[i].o, b = chainList[i + 1].o;
+        var a = chainList[i].o, b = chainList[i + 1].o, acol = arrowColor(chainList[i].mode);
+        ctx.strokeStyle = acol; ctx.fillStyle = acol;
         var ax = px(a.n) + s / 2, ay = py(a.z) - s / 2, bx = px(b.n) + s / 2, by = py(b.z) - s / 2;
         ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, by); ctx.stroke();
         var ang = Math.atan2(by - ay, bx - ax), hl = Math.min(9, s * 0.6);
@@ -208,10 +209,24 @@
     var n = nAt(cx), z = zAt(cy), ns = Math.max(1.2, Math.min(40, view.s * f));
     view.s = ns; view.x0 = n - cx / ns; view.y0 = z - (H - cy) / ns;
   }
+  // цвет стрелки распада по виду
+  var ARROW = { alpha: '#c8960a', bm: '#3b6fd8', bp: '#e0564f', it: '#0f9d9a', sf: '#3f9a3f', pn: '#9b59b6', other: '#777777' };
+  function arrowCat(m) {
+    if (!m) return 'other';
+    if (m === 'IT') return 'it';
+    if (m === 'A') return 'alpha';
+    if (/^B-/.test(m) || m === '2B-') return /^B-.*[PN]$/.test(m) && m !== 'B-' ? 'bm' : 'bm';
+    if (/^(EC|B\+)/.test(m) || m === '2EC' || m === '2B+') return 'bp';
+    if (/SF/.test(m)) return 'sf';
+    if (/^(\d?P|\d?N)$/.test(m)) return 'pn';
+    return 'other';
+  }
+  function arrowColor(m) { return ARROW[arrowCat(m)]; }
   function legend() {
     var h = '';
     if (colorMode === 'decay') Object.keys(CAT).forEach(function (k) { if (k === 'other' || k === 'unknown') return; h += '<span class="chip"><i style="background:' + CAT[k][1] + '"></i>' + CAT[k][0] + '</span>'; });
     else h = '<span class="chip"><i style="background:#2b2b2b"></i>стабильный</span><span class="chip"><i style="background:rgb(68,1,84)"></i>короткоживущий</span><span class="chip"><i style="background:rgb(33,145,140)"></i>средний</span><span class="chip"><i style="background:rgb(253,231,37)"></i>долгоживущий</span><span class="hint">цвет по lg t½ (от ~10⁻⁹ с до ~10¹⁵ с)</span>';
+    if (showChain && chainList.length > 1) h += '<span class="chip arrleg"><b>стрелки:</b></span>' + [['alpha', 'α'], ['bm', 'β⁻'], ['bp', 'β⁺ / ЭЗ'], ['it', 'изомерный переход'], ['sf', 'спонтанное деление'], ['pn', 'p / n']].map(function (q) { return '<span class="chip"><i class="arr" style="background:' + ARROW[q[0]] + '"></i>' + q[1] + '</span>'; }).join('');
     $('legend').innerHTML = h;
   }
   // ---------- сведения о нуклиде ----------
@@ -244,6 +259,16 @@
     h += '</div>';
     var last = chainList[chainList.length - 1].o;
     h += '<p class="hint">Шагов: ' + (chainList.length - 1) + (alphas || betas ? ' (α: ' + alphas + ', β⁻: ' + betas + ')' : '') + '. ' + (last.stable ? 'Конечный нуклид стабилен.' : 'Цепочка оборвана: нет данных или деление.') + ' Учтены только основные виды распада (наибольшая доля).</p>';
+    // лента шагов: нуклид, вид распада (цветной значок), период полураспада, ветвление
+    h += '<ol class="cstrip">' + chainList.map(function (c, i) {
+      var o = c.o, badge = '';
+      if (c.mode) {
+        var multi = o.decays && o.decays.length > 1;
+        badge = '<span class="cbadge" style="background:' + arrowColor(c.mode) + '">' + modeRu(c.mode) + (multi && c.br != null ? ' ' + fnum(c.br, 1).replace(/,0$/, '') + ' %' : '') + '</span>';
+        var oth = o.decays.slice(1).filter(function (d) { return d[1] >= 0.0005; }); if (oth.length) badge += '<span class="cother">другие: ' + oth.map(function (d) { return modeRu(d[0]) + ' ' + (d[1] < 0.001 ? '< 0,001' : fnum(d[1], d[1] < 1 ? 3 : 1).replace(/,0$/, '')) + ' %'; }).join(', ') + '</span>';
+      } else if (o.stable) badge = '<span class="cbadge stable">стабилен</span>';
+      return '<li class="cstep"><span class="cnum">' + (i + 1) + '</span><span class="cn">' + (o.missing ? 'Z=' + o.z + ', N=' + o.n : nucName(o)) + '</span><span class="chl">' + (o.missing ? '—' : 't½ ' + hlText(o)) + '</span>' + badge + (c.mode ? '<span class="carr" aria-hidden="true">↓</span>' : '') + '</li>';
+    }).join('') + '</ol>';
     // таблица
     h += '<div class="tw"><table class="dt"><tr><th>Нуклид</th><th>t½</th><th>Распад</th></tr>' + chainList.map(function (c) { return '<tr><td>' + (c.o.missing ? '?' : nucName(c.o)) + '</td><td>' + (c.o.missing ? '—' : hlText(c.o)) + '</td><td>' + (c.mode ? modeRu(c.mode) + (c.br != null ? ' ' + fnum(c.br, 1).replace(/,0$/, '') + ' %' : '') : '') + '</td></tr>'; }).join('') + '</table></div>';
     box.innerHTML = h;
@@ -276,7 +301,7 @@
   function select(o, center) {
     sel = o; chainList = chain(o.z, o.n);
     if (center) { view.x0 = o.n - W / view.s / 2; view.y0 = o.z - H / view.s / 2; }
-    showInfo(o); showChainInfo(); draw();
+    showInfo(o); showChainInfo(); legend(); draw();
   }
   function findByName(txt) {
     var m = /^\s*(\d+)\s*([A-Za-z]{1,2})\s*$/.exec(txt) || /^\s*([A-Za-z]{1,2})\s*-?\s*(\d+)\s*$/.exec(txt);
@@ -295,7 +320,7 @@
     $('series').innerHTML = SERIES.map(function (s) { return '<button type="button" class="btn" data-s="' + s[0] + '">' + s[1] + '</button>'; }).join('');
     $('series').onclick = function (e) { var b = e.target.closest('button'); if (!b) return; var o = findByName(b.getAttribute('data-s')); if (o) { if (view.s < 6) view.s = 6; select(o, true); } };
     $('colorMode').onchange = function () { colorMode = this.value; legend(); draw(); };
-    $('showChain').onchange = function () { showChain = this.checked; draw(); };
+    $('showChain').onchange = function () { showChain = this.checked; legend(); draw(); };
     $('btnFind').onclick = function () { var o = findByName($('find').value); if (o) { if (view.s < 8) view.s = 8; select(o, true); $('findMsg').textContent = ''; } else $('findMsg').textContent = 'Не найдено. Пример: U-238 или 238U.'; };
     $('find').onkeydown = function (e) { if (e.key === 'Enter') $('btnFind').click(); };
     $('btnAll').onclick = function () { fitAll(); draw(); };

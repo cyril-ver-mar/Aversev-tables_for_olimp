@@ -295,7 +295,7 @@
     }
     function draw() {
       diag.draw(function (W) {
-        var H = 300, pad = 26, n = model.H.n, xs = model.x, mx = Math.max(2.1, Math.abs(xs[0]) + 0.2), Y = function (x) { return H / 2 - (H / 2 - pad) * x / mx; }, spec = { H: H, orbs: [], lines: [], texts: [] };
+        var H = 300, pad = 26, n = model.H.n, xs = model.x, mx = Math.max(2.1, Math.abs(xs[0]) + 0.2), Y = function (x) { return M.huckelY(x, mx, H, pad); }, spec = { H: H, orbs: [], lines: [], texts: [] }; // большие x (ниже по энергии) — ниже на экране
         spec.texts.push({ s: 'Энергия ↑', x: 6, y: 10, size: 11, col: '#5d6779' }); spec.lines.push({ x1: 40, y1: Y(0), x2: W - 10, y2: Y(0), dash: true, col: '#b7bfcd' }); spec.texts.push({ s: 'α', x: 30, y: Y(0), align: 'right', size: 12, col: '#5d6779' });
         model.groups.forEach(function (g) {
           g.forEach(function (i, j) { var x = W / 2 + (j - (g.length - 1) / 2) * 52, o = model.occ[i]; spec.orbs.push({ id: i, x: x, y: Y(xs[i]), w: 44, up: o.up, dn: o.dn, sel: st.sel === i, label: j === g.length - 1 ? '' : '', col: '#1d2433' }); spec.texts.push({ s: 'ψ' + (i + 1), x: x, y: Y(xs[i]) + 11, align: 'center', size: 10, col: st.sel === i ? '#d6336c' : '#5d6779' }); });

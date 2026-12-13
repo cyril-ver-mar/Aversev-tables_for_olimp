@@ -55,4 +55,62 @@ eq('d6 высокоспиновый: неспаренных', unp(M.fillD(oh, 6,
   eq('Δsq = 1,3 (памятка)', v('cf.sq.dsq'), 1.3, 1e-9);
   console.log('ok   данные cf.* согласованы');
 }
+
+// ---- диаграммы уровней: ниже по энергии — ниже на экране, заполнение снизу вверх ----
+{
+  const fs3 = await import('fs');
+  const src = fs3.readFileSync(new URL('../assets/orb/sections.js', import.meta.url), 'utf8');
+  const ref = JSON.parse(fs3.readFileSync(new URL('../data/reference.json', import.meta.url), 'utf8')).values, v = k => ref[k].value;
+  const ok = (n, c, x = '') => { if (!c) bad++; console.log((c ? 'ok   ' : 'FAIL ') + n + (x !== '' ? ' — ' + x : '')); };
+  // экранная координата: y растёт вниз
+  ok('Хюккель: π-МО рисуются через M.huckelY', src.includes('M.huckelY(x, mx, H, pad)'));
+  ok('МО: формула Y — большая энергия выше (H − pad − …)', /var Y = function \(E\) \{ return H - pad - \(H - 2 \* pad\)/.test(src));
+  ok('d-поле: формула Y — большая энергия выше', /Y = function \(E\) \{ return H - pad - \(H - 2 \* pad\) \* \(E - lo\)/.test(src));
+  const yx = x => M.huckelY(x, 2.2, 300, 26);
+  ok('Хюккель: x = +2 (ниже по энергии) ниже на экране, чем x = −2', yx(2) > yx(0) && yx(0) > yx(-2), [yx(2), yx(0), yx(-2)].map(y => y.toFixed(1)).join(' > '));
+  ok('levelY: меньшая энергия ниже на экране', M.levelY(-5, -10, 0, 300, 20) > M.levelY(-1, -10, 0, 300, 20));
+  const beta = v('huckel.beta_eV'), alpha = v('huckel.alpha_eV');
+  ok('β < 0', beta < 0, String(beta));
+  const ring = (n) => Array.from({ length: n }, (_, i) => Array.from({ length: n }, (_, j) => (Math.abs(i - j) === 1 || Math.abs(i - j) === n - 1) ? 1 : 0));
+  const chainA = (n) => Array.from({ length: n }, (_, i) => Array.from({ length: n }, (_, j) => Math.abs(i - j) === 1 ? 1 : 0));
+  // заполнение как на странице: уровни по убыванию x (по возрастанию энергии), Хунд внутри группы
+  const fill = (xs, ne) => { const groups = []; xs.forEach((x, i) => { if (groups.length && Math.abs(x - xs[groups[groups.length - 1][0]]) < 1e-6) groups[groups.length - 1].push(i); else groups.push([i]); });
+    const occ = xs.map(() => 0); let left = ne; groups.forEach(g => { for (const i of g) if (left > 0) { occ[i]++; left--; } for (const i of g) if (left > 0) { occ[i]++; left--; } }); return occ; };
+  for (const [nm, adj, ne] of [['этилен', chainA(2), 2], ['аллил', chainA(3), 3], ['бутадиен', chainA(4), 4], ['бензол', ring(6), 6]]) {
+    const xs = M.huckel(adj).vals, occ = fill(xs, ne);
+    const Es = xs.map(x => alpha + x * beta);
+    let ordered = true; for (let i = 1; i < xs.length; i++) if (!(Es[i] >= Es[i - 1] - 1e-9 && yx(xs[i]) <= yx(xs[i - 1]) + 1e-9)) ordered = false;
+    // занятые — самые нижние на экране: каждый занятый уровень не выше любого свободного
+    let aufbau = true; xs.forEach((x, i) => xs.forEach((x2, j) => { if (occ[i] > 0 && occ[j] === 0 && yx(x) < yx(x2) - 1e-9) aufbau = false; }));
+    ok(nm + ': энергия растёт снизу вверх на экране', ordered);
+    ok(nm + ': ' + ne + ' π-электронов на нижних уровнях', aufbau && occ.reduce((a, b) => a + b, 0) === ne, occ.join(''));
+    if (nm === 'бензол') ok('бензол: 6 π e в 3 нижних орбиталях, верхние 3 пусты', occ[0] === 2 && occ[1] === 2 && occ[2] === 2 && occ[3] === 0 && occ[4] === 0 && occ[5] === 0 && yx(xs[2]) > yx(xs[3]), occ.join(''));
+    if (nm === 'бутадиен') ok('бутадиен: ψ1 и ψ2 заняты', occ[0] === 2 && occ[1] === 2 && occ[2] === 0 && occ[3] === 0, occ.join(''));
+  }
+  // МО: уровни по возрастанию энергии, заполнение снизу
+  const moFill = (lv, ne) => { lv = lv.slice().sort((a, b) => a.E - b.E); let left = ne; lv.forEach(l => { l.ne = Math.min(2 * l.deg, left); left -= l.ne; }); return lv; };
+  for (const set of ['nomix', 'mix']) {
+    const E = k => v('mo.lev.' + set + '.' + k);
+    const lv = moFill([{ id: 'σ2s', E: E('sigma2s'), deg: 1, t: 'b' }, { id: 'σ*2s', E: E('sigma2sstar'), deg: 1, t: 'a' }, { id: 'π2p', E: E('pi2p'), deg: 2, t: 'b' }, { id: 'σ2p', E: E('sigma2p'), deg: 1, t: 'b' }, { id: 'π*2p', E: E('pi2pstar'), deg: 2, t: 'a' }, { id: 'σ*2p', E: E('sigma2pstar'), deg: 1, t: 'a' }], 12);
+    const g = id => lv.find(l => l.id === id);
+    ok('O₂ (' + set + '): связывающие ниже разрыхляющих', g('σ2s').E < v('mo.lev.ao.2s') && g('σ*2s').E > v('mo.lev.ao.2s') && Math.min(g('π2p').E, g('σ2p').E) < v('mo.lev.ao.2p') && g('π*2p').E > v('mo.lev.ao.2p') && g('σ*2p').E > g('π*2p').E);
+    ok('O₂ (' + set + '): π* занята двумя электронами по одному (2 неспаренных), σ*2p пуста', g('π*2p').ne === 2 && g('σ*2p').ne === 0 && g('π2p').ne === 4, lv.map(l => l.id + ':' + l.ne).join(' '));
+  }
+  ok('N₂ (mix): π2p ниже σ2p', v('mo.lev.mix.pi2p') < v('mo.lev.mix.sigma2p'));
+  ok('O₂/F₂ (nomix): σ2p ниже π2p', v('mo.lev.nomix.sigma2p') < v('mo.lev.nomix.pi2p'));
+  for (const [m, n] of [['HF', 8], ['CO', 10]]) {
+    const ids = Object.keys(ref).filter(k => k.startsWith('mo.' + m + '.E.')).map(k => ({ id: k.slice(('mo.' + m + '.E.').length), E: v(k), deg: /pi/.test(k) ? 2 : 1 }));
+    const lv = moFill(ids, n);
+    ok(m + ': уровни по возрастанию энергии, ВЗМО занята, следующий пуст', lv.every((l, i) => i === 0 || l.E >= lv[i - 1].E) && lv.reduce((s, l) => s + l.ne, 0) === n, lv.map(l => l.id + ':' + l.ne).join(' '));
+  }
+  // d: октаэдр
+  const oh = [{ E: -0.4, set: 0 }, { E: -0.4, set: 0 }, { E: -0.4, set: 0 }, { E: 0.6, set: 1 }, { E: 0.6, set: 1 }];
+  const low = M.fillD(oh, 6, false), high = M.fillD(oh, 6, true);
+  const cnt = (o, a, b) => o.slice(a, b).reduce((s, x) => s + x.up + x.dn, 0);
+  ok('d⁶ низкоспиновый октаэдр: t2g⁶ eg⁰', cnt(low, 0, 3) === 6 && cnt(low, 3, 5) === 0);
+  ok('d⁶ высокоспиновый октаэдр: t2g⁴ eg²', cnt(high, 0, 3) === 4 && cnt(high, 3, 5) === 2);
+  ok('d-поле: t2g (−0,4) ниже eg (+0,6) на экране', M.levelY(-0.4, -0.75, 1.7, 310, 22) > M.levelY(0.6, -0.75, 1.7, 310, 22));
+  const td = [{ E: -0.6 * 4 / 9, set: 0 }, { E: -0.6 * 4 / 9, set: 0 }, { E: 0.4 * 4 / 9, set: 1 }, { E: 0.4 * 4 / 9, set: 1 }, { E: 0.4 * 4 / 9, set: 1 }];
+  const t2 = M.fillD(td, 4, true); ok('d⁴ тетраэдр: e² t₂² (в.с.)', cnt(t2, 0, 2) === 2 && cnt(t2, 2, 5) === 2);
+}
 console.log(bad ? 'ОШИБОК: ' + bad : 'всё в порядке'); process.exit(bad ? 1 : 0);

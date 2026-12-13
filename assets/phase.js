@@ -88,9 +88,12 @@
   function cGDT(P) { return 298 + (P / 1e9 - v('C.Tgd0')) / v('C.Tgd.slope'); }
   function cGL(P) { return v('C.Tgl0') + v('C.Tgl.slope') * P / 1e9; } // плавление графита
   function cDL(P) { return v('C.T3.T') + v('C.Tdl.slope') * (P / 1e9 - v('C.T3.P')); }
+  function cPg() { return v('C.Tg.P') * 1e9; }
+  function cVapP(T) { return T < v('C.Tg.T') ? cc('C.sub.A', 'C.sub.B', T) : cc('C.vap.A', 'C.vap.B', T); } // давление пара над графитом / жидкостью
   function carbonPhase(T, P) {
     var P3 = v('C.T3.P') * 1e9;
-    if (P < P3) { if (T < cGL(P)) return P > cGD(T) && T < cGDT(P) ? 'diamond' : 'graphite'; return 'liquid'; }
+    if (P < cVapP(T)) return 'gas'; // ниже кривой сублимации/испарения
+    if (P < P3) { if (P < cPg() || T < cGL(P)) return P > cGD(T) && T < cGDT(P) ? 'diamond' : 'graphite'; return 'liquid'; }
     if (T < cDL(P)) return T < cGDT(P) ? 'diamond' : 'graphite';
     return 'liquid';
   }
@@ -114,7 +117,9 @@
     if (id === 'C') {
       // графит–алмаз: от P при низкой T до тройной точки
       var pts = []; for (i = 0; i <= n; i++) { T = 300 + (v('C.T3.T') - 300) * i / n; pts.push([T, cGD(T)]); } out.push({ name: 'графит ⇄ алмаз', pts: pts, eq: 'P(ГПа) ≈ ' + f2(v('C.Tgd0')) + ' + ' + v('C.Tgd.slope') + '·(T − 298)' });
-      segPT('графит ⇄ жидкость', cGL, 1e6, v('C.T3.P') * 1e9, 'T ≈ ' + f2(v('C.Tgl0')) + ' ' + (v('C.Tgl.slope') < 0 ? '−' : '+') + ' ' + f2(Math.abs(v('C.Tgl.slope'))) + '·P (ГПа)');
+      seg('графит ⇄ пар (сублимация)', function (T) { return cc('C.sub.A', 'C.sub.B', T); }, 3000, v('C.Tg.T'), 'ln(P/Па) = ' + f2(v('C.sub.A')) + ' − ' + f2(v('C.sub.B')) + '/T');
+      seg('жидкость ⇄ пар (испарение)', function (T) { return cc('C.vap.A', 'C.vap.B', T); }, v('C.Tg.T'), 6000, 'ln(P/Па) = ' + f2(v('C.vap.A')) + ' − ' + f2(v('C.vap.B')) + '/T');
+      segPT('графит ⇄ жидкость', cGL, cPg(), v('C.T3.P') * 1e9, 'T ≈ ' + f2(v('C.Tgl0')) + ' ' + (v('C.Tgl.slope') < 0 ? '−' : '+') + ' ' + f2(Math.abs(v('C.Tgl.slope'))) + '·P (ГПа)');
       segPT('алмаз ⇄ жидкость', cDL, v('C.T3.P') * 1e9, 3e10, 'T ≈ ' + f2(v('C.T3.T')) + ' + ' + f2(v('C.Tdl.slope')) + '·(P − ' + f2(v('C.T3.P')) + ') (ГПа)');
       return out;
     }
@@ -131,7 +136,7 @@
   function phase(id, T, P) { return id === 'S' ? sulfurPhase(T, P) : id === 'C' ? carbonPhase(T, P) : phaseOf(id, T, P); }
   function triples(id) {
     if (id === 'S') return [{ T: v('S.T2'), P: vP('S.P2'), label: 'α–β–пар' }, { T: v('S.T3'), P: vP('S.P3'), label: 'β–ж–пар' }, { T: v('S.T4'), P: vP('S.P4'), label: 'α–β–ж' }];
-    if (id === 'C') return [{ T: v('C.T3.T'), P: v('C.T3.P') * 1e9, label: 'графит–алмаз–ж' }];
+    if (id === 'C') return [{ T: v('C.Tg.T'), P: cPg(), label: 'графит–ж–пар' }, { T: v('C.T3.T'), P: v('C.T3.P') * 1e9, label: 'графит–алмаз–ж' }];
     return SUB[id].triple();
   }
   function critical(id) { return SUB[id] ? SUB[id].crit() : null; }

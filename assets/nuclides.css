@@ -14,3 +14,16 @@
 .chainline{line-height:1.9;font-size:15px;word-break:break-word}
 .cn{font-weight:600}
 .cm{color:#555;font-size:13px}
+
+.legend .arr{display:inline-block;width:18px;height:4px;border-radius:2px;vertical-align:middle}
+.legend .arrleg{padding-left:0}
+.cstrip{list-style:none;margin:8px 0;padding:0;display:flex;flex-direction:column;gap:2px}
+.cstep{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:5px 6px;border-left:3px solid #dfe4ee;background:#fafbfe;border-radius:4px;position:relative}
+.cnum{color:#8590a3;font-size:11px;min-width:16px}
+.cstep .cn{min-width:52px}
+.chl{color:#4a5468;font-size:13px}
+.cbadge{color:#fff;font-size:12px;font-weight:600;padding:1px 7px;border-radius:10px;white-space:nowrap}
+.cbadge.stable{background:#2b2b2b}
+.cother{color:#6b7486;font-size:11.5px}
+.carr{flex-basis:100%;color:#8590a3;font-size:12px;line-height:1;padding-left:22px}
+.cstep .cbadge[style*="c8960a"]{color:#2a2200}

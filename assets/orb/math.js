@@ -188,6 +188,10 @@
 
   // ---------- заполнение d-уровней ----------
   // orbs: [{E, set}] (E — энергия, set — номер группы близких уровней). Возвращает [{up, dn}] для каждой орбитали
+  // диаграмма π-МО Хюккеля: E = α + xβ, β < 0, поэтому уровни с большим x лежат ниже по энергии и ниже на экране
+  function huckelY(x, mx, H, pad) { return H / 2 + (H / 2 - pad) * x / mx; }
+  // уровень с энергией E на диаграмме высотой H: меньшая энергия — ниже на экране (y больше)
+  function levelY(E, lo, hi, H, pad) { return H - pad - (H - 2 * pad) * (E - lo) / ((hi - lo) || 1); }
   function fillD(orbs, nel, high) {
     var occ = orbs.map(function () { return { up: 0, dn: 0 }; }), sets = {}, i;
     orbs.forEach(function (o, i) { (sets[o.set] = sets[o.set] || []).push(i); });
@@ -208,6 +212,6 @@
   }
 
   var api = { fact: fact, laguerre: laguerre, radial: radial, radialInfo: radialInfo, NAMES: NAMES, legendre: legendre, Ylm: Ylm, compInfo: compInfo, ang: ang,
-    marchLattice: marchLattice, atomicOrbital: atomicOrbital, polarSurface: polarSurface, makeAO: makeAO, cartLattice: cartLattice, isoBoth: isoBoth, jacobi: jacobi, huckel: huckel, fillD: fillD };
+    marchLattice: marchLattice, atomicOrbital: atomicOrbital, polarSurface: polarSurface, makeAO: makeAO, cartLattice: cartLattice, isoBoth: isoBoth, jacobi: jacobi, huckel: huckel, fillD: fillD, huckelY: huckelY, levelY: levelY };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.OrbMath = api;
 })(typeof window !== 'undefined' ? window : this);

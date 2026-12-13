@@ -1,0 +1,10 @@
+#plot,#bplot{width:100%}
+#plot canvas,#bplot canvas{display:block;max-width:100%;touch-action:none;cursor:crosshair;border-radius:6px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 10px;margin:8px 0;font-size:13px}
+.chip{display:inline-flex;align-items:center;gap:5px}
+.chip i{width:14px;height:14px;border-radius:3px;border:1px solid rgba(0,0,0,.35);display:inline-block}
+.modes{display:flex;gap:8px;flex-wrap:wrap}
+.modes .btn{flex:1;min-height:40px;font-size:14px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.modes .btn.on{background:#1f2a44;color:#fff;border-color:#1f2a44}
+.card2 h2{font-size:16px;margin:0 0 8px}
+.chk{display:flex;gap:8px;align-items:center;margin:8px 0;font-size:14px}

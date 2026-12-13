@@ -33,6 +33,7 @@
 | `thermo.H.*`, `thermo.S.*`, `thermo.G.*` | ΔfH°, S°, ΔfG° (298 К) | памятки (в памятке стоит пометка «проверить») |
 | `orb.*`, `hyb.*`, `mo.*`, `huckel.*`, `cf.*` | боровский радиус, гибридизация, МО двухатомных молекул, Хюккель, кристаллическое поле | `tools/gen-orbital-data.mjs` (S-codata, S-miessler, S-slater, S-cccbdb, S-pes, S-figgis, S-illustr, S-geom, S-memo) |
 | `pb.G.*` | ΔfG° видов для диаграмм Пурбе (кДж/моль; часть выведена из E°, ПР, Ka памятки) | `tools/gen-pourbaix-data.mjs` (S-memo, S-pub-thermo) |
+| `ph.*` | константы фазовых диаграмм: тройные и критические точки, коэффициенты Вагнера, Клапейрона–Клаузиуса, Саймона, бинарные эвтектики | `tools/gen-phase-data.mjs` (S-pub-phase) |
 | `stat.t.*`, `stat.q.*`, `stat.g.*` | критические значения: t Стьюдента, Q Дина–Дикси, Граббс | `tools/gen-stat-tables.mjs` (в памятках таблиц нет) |
 
 Ключи `orb.* … cf.*` создаёт `node tools/gen-orbital-data.mjs`. Ключи `stat.*` создаёт `node tools/gen-stat-tables.mjs` (остальные ключи не трогает). Остальное внесено из памяток один раз; сами памятки (`.docx`) в репозиторий не кладутся.

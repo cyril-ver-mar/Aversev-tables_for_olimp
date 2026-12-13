@@ -1,0 +1,306 @@
+{
+ "_format": {
+  "описание": "Справочные данные сайта. Каждое значение лежит в values под уникальным id и обязано иметь источник.",
+  "поля": {
+   "name": "что это (по-русски)",
+   "value": "число",
+   "unit": "единицы измерения (Å, K, кДж/моль, …)",
+   "source": "ключ из sources",
+   "note": "условия, пояснение",
+   "verified": "false — внесено, но не сверено коллегой; true — сверено (кем и когда — в note)"
+  },
+  "соглашения": [
+   "id: тема.объект.параметр, напр. r.Na+.VI = ионный радиус Na⁺ при КЧ VI; cryst.nacl.a = параметр ячейки",
+   "Числа хранятся как в источнике, без пересчёта; расчёты делает код, а не файл",
+   "Новые константы (термодинамика, pKa, Kd, E°) добавляются сюда с источником, а не в код"
+  ]
+ },
+ "sources": {
+  "S-shannon": {
+   "cite": "Shannon R.D. Revised effective ionic radii and systematic studies of interatomic distances in halides and chalcogenides. Acta Cryst. A32 (1976) 751–767",
+   "url": "https://doi.org/10.1107/S0567739476001551",
+   "license": "опубликованные научные данные (факты), некоммерческое использование"
+  },
+  "S-cordero": {
+   "cite": "Cordero B. et al. Covalent radii revisited. Dalton Trans. (2008) 2832–2838",
+   "url": "https://doi.org/10.1039/B801115J",
+   "license": "опубликованные научные данные (факты)"
+  },
+  "S-goldschmidt": {
+   "cite": "Металлические радиусы (КЧ 12, для другого КЧ — поправка Гольдшмидта), справочные таблицы, напр. Emsley J. The Elements; WebElements",
+   "url": "https://www.webelements.com/",
+   "license": "справочные данные; сверить"
+  },
+  "S-cryst-handbook": {
+   "cite": "Параметры ячеек: справочные значения при комнатной температуре (Wyckoff R.W.G. Crystal Structures). Для сверки — открытая база COD (CC0), http://www.crystallography.net/",
+   "url": "http://www.crystallography.net/cod/",
+   "license": "COD — общественное достояние (CC0); значения здесь внесены по справочникам и ЕЩЁ НЕ СВЕРЕНЫ с записями COD"
+  }
+ },
+ "values": {
+  "r.Na+.VI": {
+   "name": "Эффективный ионный радиус Na+, КЧ VI",
+   "value": 1.02,
+   "unit": "Å",
+   "source": "S-shannon",
+   "note": "Шеннон, 1976",
+   "verified": false
+  },
+  "r.Cl-.VI": {
+   "name": "Эффективный ионный радиус Cl-, КЧ VI",
+   "value": 1.81,
+   "unit": "Å",
+   "source": "S-shannon",
+   "note": "Шеннон, 1976",
+   "verified": false
+  },
+  "r.Cs+.VIII": {
+   "name": "Эффективный ионный радиус Cs+, КЧ VIII",
+   "value": 1.74,
+   "unit": "Å",
+   "source": "S-shannon",
+   "note": "Шеннон, 1976",
+   "verified": false
+  },
+  "r.Zn2+.IV": {
+   "name": "Эффективный ионный радиус Zn2+, КЧ IV",
+   "value": 0.6,
+   "unit": "Å",
+   "source": "S-shannon",
+   "note": "Шеннон, 1976",
+   "verified": false
+  },
+  "r.S2-.VI": {
+   "name": "Эффективный ионный радиус S2-, КЧ VI",
+   "value": 1.84,
+   "unit": "Å",
+   "source": "S-shannon",
+   "note": "Шеннон, 1976",
+   "verified": false
+  },
+  "r.Ca2+.VIII": {
+   "name": "Эффективный ионный радиус Ca2+, КЧ VIII",
+   "value": 1.12,
+   "unit": "Å",
+   "source": "S-shannon",
+   "note": "Шеннон, 1976",
+   "verified": false
+  },
+  "r.F-.IV": {
+   "name": "Эффективный ионный радиус F-, КЧ IV",
+   "value": 1.31,
+   "unit": "Å",
+   "source": "S-shannon",
+   "note": "Шеннон, 1976",
+   "verified": false
+  },
+  "r.Sr2+.XII": {
+   "name": "Эффективный ионный радиус Sr2+, КЧ XII",
+   "value": 1.44,
+   "unit": "Å",
+   "source": "S-shannon",
+   "note": "Шеннон, 1976",
+   "verified": false
+  },
+  "r.Ti4+.VI": {
+   "name": "Эффективный ионный радиус Ti4+, КЧ VI",
+   "value": 0.605,
+   "unit": "Å",
+   "source": "S-shannon",
+   "note": "Шеннон, 1976",
+   "verified": false
+  },
+  "r.O2-.VI": {
+   "name": "Эффективный ионный радиус O2-, КЧ VI",
+   "value": 1.4,
+   "unit": "Å",
+   "source": "S-shannon",
+   "note": "Шеннон, 1976",
+   "verified": false
+  },
+  "r.C.sp3": {
+   "name": "Ковалентный радиус C (sp³)",
+   "value": 0.76,
+   "unit": "Å",
+   "source": "S-cordero",
+   "note": "",
+   "verified": false
+  },
+  "r.C.sp2": {
+   "name": "Ковалентный радиус C (sp²)",
+   "value": 0.73,
+   "unit": "Å",
+   "source": "S-cordero",
+   "note": "",
+   "verified": false
+  },
+  "r.Cu.met12": {
+   "name": "Металлический радиус Cu, КЧ 12",
+   "value": 1.28,
+   "unit": "Å",
+   "source": "S-goldschmidt",
+   "note": "",
+   "verified": false
+  },
+  "r.Fe.met8": {
+   "name": "Металлический радиус Fe (ОЦК), КЧ 8",
+   "value": 1.24,
+   "unit": "Å",
+   "source": "S-goldschmidt",
+   "note": "",
+   "verified": false
+  },
+  "r.Mg.met12": {
+   "name": "Металлический радиус Mg, КЧ 12",
+   "value": 1.6,
+   "unit": "Å",
+   "source": "S-goldschmidt",
+   "note": "",
+   "verified": false
+  },
+  "cryst.nacl.a": {
+   "name": "NaCl: параметр ячейки a",
+   "value": 5.64,
+   "unit": "Å",
+   "source": "S-cryst-handbook",
+   "note": "",
+   "verified": false
+  },
+  "cryst.cscl.a": {
+   "name": "CsCl: параметр ячейки a",
+   "value": 4.123,
+   "unit": "Å",
+   "source": "S-cryst-handbook",
+   "note": "",
+   "verified": false
+  },
+  "cryst.zns-sph.a": {
+   "name": "ZnS (сфалерит): параметр ячейки a",
+   "value": 5.4093,
+   "unit": "Å",
+   "source": "S-cryst-handbook",
+   "note": "",
+   "verified": false
+  },
+  "cryst.caf2.a": {
+   "name": "CaF₂: параметр ячейки a",
+   "value": 5.4631,
+   "unit": "Å",
+   "source": "S-cryst-handbook",
+   "note": "",
+   "verified": false
+  },
+  "cryst.srtio3.a": {
+   "name": "SrTiO₃: параметр ячейки a",
+   "value": 3.905,
+   "unit": "Å",
+   "source": "S-cryst-handbook",
+   "note": "",
+   "verified": false
+  },
+  "cryst.diamond.a": {
+   "name": "алмаз: параметр ячейки a",
+   "value": 3.5668,
+   "unit": "Å",
+   "source": "S-cryst-handbook",
+   "note": "",
+   "verified": false
+  },
+  "cryst.cu.a": {
+   "name": "Cu: параметр ячейки a",
+   "value": 3.6149,
+   "unit": "Å",
+   "source": "S-cryst-handbook",
+   "note": "",
+   "verified": false
+  },
+  "cryst.fe.a": {
+   "name": "α-Fe: параметр ячейки a",
+   "value": 2.8665,
+   "unit": "Å",
+   "source": "S-cryst-handbook",
+   "note": "",
+   "verified": false
+  },
+  "cryst.zns-wz.a": {
+   "name": "ZnS (вюрцит): параметр ячейки a",
+   "value": 3.8227,
+   "unit": "Å",
+   "source": "S-cryst-handbook",
+   "note": "",
+   "verified": false
+  },
+  "cryst.zns-wz.c": {
+   "name": "ZnS (вюрцит): параметр ячейки c",
+   "value": 6.2607,
+   "unit": "Å",
+   "source": "S-cryst-handbook",
+   "note": "",
+   "verified": false
+  },
+  "cryst.zns-wz.u": {
+   "name": "ZnS (вюрцит): координата u атома S",
+   "value": 0.3748,
+   "unit": "доли c",
+   "source": "S-cryst-handbook",
+   "note": "",
+   "verified": false
+  },
+  "cryst.rutile.a": {
+   "name": "TiO₂ (рутил): параметр ячейки a",
+   "value": 4.5937,
+   "unit": "Å",
+   "source": "S-cryst-handbook",
+   "note": "",
+   "verified": false
+  },
+  "cryst.rutile.c": {
+   "name": "TiO₂ (рутил): параметр ячейки c",
+   "value": 2.9587,
+   "unit": "Å",
+   "source": "S-cryst-handbook",
+   "note": "",
+   "verified": false
+  },
+  "cryst.rutile.x": {
+   "name": "TiO₂ (рутил): координата x атома O",
+   "value": 0.3053,
+   "unit": "доли a",
+   "source": "S-cryst-handbook",
+   "note": "",
+   "verified": false
+  },
+  "cryst.graphite.a": {
+   "name": "графит: параметр ячейки a",
+   "value": 2.464,
+   "unit": "Å",
+   "source": "S-cryst-handbook",
+   "note": "",
+   "verified": false
+  },
+  "cryst.graphite.c": {
+   "name": "графит: параметр ячейки c",
+   "value": 6.711,
+   "unit": "Å",
+   "source": "S-cryst-handbook",
+   "note": "",
+   "verified": false
+  },
+  "cryst.mg.a": {
+   "name": "Mg: параметр ячейки a",
+   "value": 3.2094,
+   "unit": "Å",
+   "source": "S-cryst-handbook",
+   "note": "",
+   "verified": false
+  },
+  "cryst.mg.c": {
+   "name": "Mg: параметр ячейки c",
+   "value": 5.2105,
+   "unit": "Å",
+   "source": "S-cryst-handbook",
+   "note": "",
+   "verified": false
+  }
+ }
+}

@@ -276,4 +276,6 @@
     if (window.OlTrainer && window.OlTasks) OlTrainer.create({ before: document.getElementById('theory'), gen: function (r) { return OlTasks.equilibrium(core, r); } });
   }
   SITE.json('data/reference.json').then(function (r) { ref = r; init(); }).catch(function (e) { document.querySelector('main').insertAdjacentHTML('afterbegin', '<p class="warn">Ошибка загрузки справочника: ' + html(e.message) + '</p>'); console.error(e); });
+  // T-24: перерисовка при смене темы
+  if (typeof document !== 'undefined') document.addEventListener('themechange', function () { if (Object.keys(charts).length) drawCharts(); });
 })(typeof window !== 'undefined' ? window : globalThis);

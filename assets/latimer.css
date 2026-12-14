@@ -1,3 +1,6 @@
+:root{--t_latimer1:var(--acc);--t_latimer2:var(--acc);--t_latimer3:#fff;--t_latimer4:#146c36;--t_latimer5:#a5281b;--t_latimer6:#a5281b;--t_latimer7:#1f4fa8;--t_latimer8:#2f394b;--t_latimer9:#1f4fa8;--t_latimer10:#4a5468}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--t_latimer1:#8fb4ff;--t_latimer2:#8fb4ff;--t_latimer3:#0b0f18;--t_latimer4:#5fd68f;--t_latimer5:#ff8a7a;--t_latimer6:#ff8a7a;--t_latimer7:#9cbcff;--t_latimer8:#d5dbe8;--t_latimer9:#9cbcff;--t_latimer10:#b8c2d6}}
+:root[data-theme="dark"]{--t_latimer1:#8fb4ff;--t_latimer2:#8fb4ff;--t_latimer3:#0b0f18;--t_latimer4:#5fd68f;--t_latimer5:#ff8a7a;--t_latimer6:#ff8a7a;--t_latimer7:#9cbcff;--t_latimer8:#d5dbe8;--t_latimer9:#9cbcff;--t_latimer10:#b8c2d6}
 .chartbox.tall{height:320px}
 .kgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
 .kf label{display:block;font-size:13px;color:var(--muted,#5d6779);margin-bottom:2px}
@@ -31,12 +34,11 @@ svg.cell text.sv-in{fill:#1d2433}
 svg.cell text.sv-green{fill:#146c36}
 svg.cell text.sv-red{fill:#a5281b}
 svg.cell text.sv-blue{fill:#1f4fa8}
-@media(prefers-color-scheme:dark){
-.chips button.on,.btn{background:#8fb4ff;border-color:#8fb4ff;color:#0b0f18}
-.ok{color:#5fd68f}.no{color:#ff8a7a}
-svg.cell text.sv-card.sv-red{fill:#ff8a7a}
-svg.cell text.sv-card.sv-blue{fill:#9cbcff}
-}
+.chips button.on,.btn{background:var(--t_latimer1);border-color:var(--t_latimer2);color:var(--t_latimer3)}
+.ok{color:var(--t_latimer4)}
+.no{color:var(--t_latimer5)}
+svg.cell text.sv-card.sv-red{fill:var(--t_latimer6)}
+svg.cell text.sv-card.sv-blue{fill:var(--t_latimer7)}
 .sp{background:#fff;color:#1f2a44}
 .sp small{color:#4a5468}
 .sp.sel{background:#e6eefc}
@@ -44,8 +46,6 @@ svg.cell text.sv-card.sv-blue{fill:#9cbcff}
 .arr .ln{color:#1f4fa8}
 .arr .nn{color:#4a5468}
 .bd{color:#fff;background:#a5281b}
-@media(prefers-color-scheme:dark){
-.arr{color:#d5dbe8}
-.arr .ln{color:#9cbcff}
-.arr .nn{color:#b8c2d6}
-}
+.arr{color:var(--t_latimer8)}
+.arr .ln{color:var(--t_latimer9)}
+.arr .nn{color:var(--t_latimer10)}

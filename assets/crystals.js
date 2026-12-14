@@ -81,7 +81,7 @@
     try { viewer.removeUnitCell(model); } catch (e) { /* ячейки нет */ }
     if (!st.cell || !model.getCrystData || !model.getCrystData()) return;
     viewer.addUnitCell(model, {
-      box: { color: '#444444' },
+      box: { color: isDark() ? '#c5cddb' : '#444444' },
       alabel: 'a', blabel: 'b', clabel: 'c',
       astyle: { color: '#dc2626', radius: 0.05, midpos: -1 },
       bstyle: { color: '#16a34a', radius: 0.05, midpos: -1 },
@@ -190,9 +190,10 @@
     }
   }
 
+  function isDark() { return !!(window.SITE && SITE.isDark ? SITE.isDark() : matchMedia('(prefers-color-scheme: dark)').matches); }
   function init() {
     readUrl();
-    var dark = matchMedia('(prefers-color-scheme: dark)').matches;
+    var dark = isDark();
     viewer = window.crystalViewer = $3Dmol.createViewer($('view'), (window.gl3dConfig || Object)({ backgroundColor: dark ? '#10141c' : '#ffffff', antialias: true }));
     $('sel').innerHTML = db.structures.map(function (s) { return '<option value="' + s.id + '">' + esc(s.name) + ' — ' + s.formula + '</option>'; }).join('');
     $('scale').value = st.scale; $('nsc').value = st.n; $('cBonds').checked = st.bonds; $('cCell').checked = st.cell;
@@ -201,6 +202,8 @@
       '<ul>' + Object.keys(ref.sources).map(function (k) { var s = ref.sources[k]; return '<li><b>' + esc(k) + '</b>: ' + esc(s.cite) + ' <a href="' + esc(s.url) + '">ссылка</a></li>'; }).join('') + '</ul>';
     bind();
     show(st.s);
+    // T-24: фон и рамка ячейки под выбранную тему
+    document.addEventListener('themechange', function () { viewer.setBackgroundColor(isDark() ? '#10141c' : '#ffffff'); drawCell(); viewer.render(); });
   }
 
   Promise.all([SITE.json('data/reference.json'), SITE.json('data/crystals.json')]).then(function (r) { ref = r[0]; db = r[1]; init(); })

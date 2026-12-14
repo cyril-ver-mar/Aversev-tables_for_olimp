@@ -1,3 +1,6 @@
+:root{--t_orb1:#fff}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--t_orb1:#0b0f18}}
+:root[data-theme="dark"]{--t_orb1:#0b0f18}
 .sectabs{display:flex;gap:6px;overflow-x:auto;padding:6px 10px;background:var(--card);border-bottom:1px solid var(--line);-webkit-overflow-scrolling:touch;flex:none}
 .sectabs button{flex:none;padding:8px 12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:18px;font-size:14px;min-height:38px;white-space:nowrap}
 .sectabs button.on{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
@@ -13,4 +16,4 @@
 .infoBox b{font-weight:600}
 .sw{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:4px}
 .vpanel details.sub{border:none;background:none;margin:0}
-@media(prefers-color-scheme:dark){.sectabs button.on,.pills button.on{color:#0b0f18}}
+.sectabs button.on,.pills button.on{color:var(--t_orb1)}

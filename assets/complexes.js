@@ -141,8 +141,8 @@
     if (mode !== 'a' && mode !== 'b') return;
     var xs = c.scales.x, ys = c.scales.y, xv = mode === 'a' ? (xAxis === 'pL' ? cursor : -cursor) : cursorScan, x = xs.getPixelForValue(xv), g = c.ctx;
     if (xv < xs.min || xv > xs.max) return;
-    g.save(); g.beginPath(); g.strokeStyle = '#1d2433'; g.lineWidth = 1.5; g.setLineDash([5, 4]); g.moveTo(x, ys.top); g.lineTo(x, ys.bottom); g.stroke();
-    g.setLineDash([]); g.fillStyle = '#1d2433'; g.beginPath(); g.moveTo(x - 7, ys.top - 1); g.lineTo(x + 7, ys.top - 1); g.lineTo(x, ys.top + 8); g.fill(); g.restore();
+    g.save(); g.beginPath(); g.strokeStyle = (getComputedStyle(document.body).color || '#1d2433'); g.lineWidth = 1.5; g.setLineDash([5, 4]); g.moveTo(x, ys.top); g.lineTo(x, ys.bottom); g.stroke();
+    g.setLineDash([]); g.fillStyle = (getComputedStyle(document.body).color || '#1d2433'); g.beginPath(); g.moveTo(x - 7, ys.top - 1); g.lineTo(x + 7, ys.top - 1); g.lineTo(x, ys.top + 8); g.fill(); g.restore();
   } };
   var cursorScan = 0;
 
@@ -279,4 +279,6 @@
     fetch('content/complexes-theory.md' + (SITE.ver ? '?v=' + SITE.ver : '')).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); }).then(function (t) { $('theoryBody').innerHTML = mdToHtml(t); }).catch(function (e) { $('theoryBody').innerHTML = '<p class="hint">Не удалось загрузить теорию: ' + html(e.message) + '</p>'; });
   }
   SITE.json('data/reference.json').then(function (r) { ref = r; init(); }).catch(function (e) { document.querySelector('main').insertAdjacentHTML('afterbegin', '<p class="warn">Ошибка загрузки справочника: ' + html(e.message) + '</p>'); console.error(e); });
+  // T-24: перерисовка при смене темы
+  if (typeof document !== 'undefined') document.addEventListener('themechange', function () { if (chart) drawChart(); });
 })(typeof window !== 'undefined' ? window : this);

@@ -122,7 +122,7 @@
 
   var cursorPlugin = { id: 'kinCursor', afterDraw: function (c) {
     if (!traj) return; var xs = c.scales.x, ys = c.scales.y, x = xs.getPixelForValue(tcur), g = c.ctx;
-    g.save(); g.beginPath(); g.strokeStyle = '#1d2433'; g.lineWidth = 1.5; g.setLineDash([5, 4]); g.moveTo(x, ys.top); g.lineTo(x, ys.bottom); g.stroke(); g.restore();
+    g.save(); g.beginPath(); g.strokeStyle = (getComputedStyle(document.body).color || '#1d2433'); g.lineWidth = 1.5; g.setLineDash([5, 4]); g.moveTo(x, ys.top); g.lineTo(x, ys.bottom); g.stroke(); g.restore();
   } };
   function mkChart(id, cfg) { if (charts[id]) charts[id].destroy(); charts[id] = new Chart($(id), cfg); return charts[id]; }
   function baseOpts(xl, yl) { var grid = 'rgba(128,128,128,.25)'; return { responsive: true, maintainAspectRatio: false, animation: false, parsing: false, scales: { x: { type: 'linear', title: { display: true, text: xl }, grid: { color: grid } }, y: { title: { display: true, text: yl }, grid: { color: grid } } }, plugins: { legend: { labels: { boxWidth: 14 } }, tooltip: { enabled: false } } }; }
@@ -281,4 +281,6 @@
     fetch('content/kinetics-theory.md' + (SITE.ver ? '?v=' + SITE.ver : '')).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); }).then(function (t) { $('theoryBody').innerHTML = mdToHtml(t); }).catch(function (e) { $('theoryBody').innerHTML = '<p class="hint">Не удалось загрузить теорию: ' + html(e.message) + '</p>'; });
   }
   SITE.json('data/reference.json').then(function (r) { ref = r; init(); }).catch(function (e) { document.querySelector('main').insertAdjacentHTML('afterbegin', '<p class="warn">Ошибка загрузки справочника: ' + html(e.message) + '</p>'); console.error(e); });
+  // T-24: перерисовка при смене темы
+  if (typeof document !== 'undefined') document.addEventListener('themechange', function () { if (charts && Object.keys(charts).length) { drawMain(); drawLin(); } });
 })(typeof window !== 'undefined' ? window : this);

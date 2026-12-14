@@ -100,8 +100,8 @@
     id: 'phCursor',
     afterDraw: function (c) {
       var xs = c.scales.x, ys = c.scales.y, x = xs.getPixelForValue(ph), g = c.ctx;
-      g.save(); g.beginPath(); g.strokeStyle = '#1d2433'; g.lineWidth = 1.5; g.setLineDash([5, 4]); g.moveTo(x, ys.top); g.lineTo(x, ys.bottom); g.stroke();
-      g.setLineDash([]); g.fillStyle = '#1d2433'; g.beginPath(); g.moveTo(x - 7, ys.top - 1); g.lineTo(x + 7, ys.top - 1); g.lineTo(x, ys.top + 8); g.fill(); g.restore();
+      g.save(); g.beginPath(); g.strokeStyle = (getComputedStyle(document.body).color || '#1d2433'); g.lineWidth = 1.5; g.setLineDash([5, 4]); g.moveTo(x, ys.top); g.lineTo(x, ys.bottom); g.stroke();
+      g.setLineDash([]); g.fillStyle = (getComputedStyle(document.body).color || '#1d2433'); g.beginPath(); g.moveTo(x - 7, ys.top - 1); g.lineTo(x + 7, ys.top - 1); g.lineTo(x, ys.top + 8); g.fill(); g.restore();
     }
   };
   function drawChart() {
@@ -115,7 +115,7 @@
     var ds = pts.map(function (d, i) { return { label: cur.forms[i], data: d, borderColor: COL[i % COL.length], backgroundColor: COL[i % COL.length], borderWidth: 2.2, pointRadius: 0, tension: 0 }; });
     pk.forEach(function (x, i) { if (x >= 0 && x <= 14) ds.push({ label: 'pKa' + (n > 1 ? (i + 1) : ''), data: [{ x: x, y: logMode ? 1e-6 : 0 }, { x: x, y: logMode ? 1 : 1 }], borderColor: 'rgba(120,130,150,.8)', borderDash: [3, 3], borderWidth: 1.2, pointRadius: 0 }); });
     // точки пересечения соседних форм (α = 0,5)
-    pk.forEach(function (x, i) { if (x >= 0 && x <= 14 && !logMode) ds.push({ label: '', data: [{ x: x, y: 0.5 }], showLine: false, pointRadius: 4, pointBackgroundColor: '#1d2433' }); });
+    pk.forEach(function (x, i) { if (x >= 0 && x <= 14 && !logMode) ds.push({ label: '', data: [{ x: x, y: 0.5 }], showLine: false, pointRadius: 4, pointBackgroundColor: (getComputedStyle(document.body).color || '#1d2433') }); });
     chart = new Chart($('chart'), { type: 'line', data: { datasets: ds }, plugins: [cursorPlugin], options: { responsive: true, maintainAspectRatio: false, animation: false, parsing: false,
       scales: { x: { type: 'linear', min: 0, max: 14, ticks: { stepSize: 2 }, title: { display: true, text: 'pH' }, grid: { color: grid } },
         y: logMode ? { type: 'logarithmic', min: 1e-4, max: 1, title: { display: true, text: 'α (логарифм)' }, grid: { color: grid } } : { min: 0, max: 1, title: { display: true, text: 'α (доля формы)' }, grid: { color: grid } } },
@@ -213,4 +213,6 @@
     fetch('content/alpha-theory.md' + (SITE.ver ? '?v=' + SITE.ver : '')).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); }).then(function (t) { $('theoryBody').innerHTML = mdToHtml(t); }).catch(function (e) { $('theoryBody').innerHTML = '<p class="hint">Не удалось загрузить теорию: ' + html(e.message) + '</p>'; });
   }
   SITE.json('data/reference.json').then(function (r) { ref = r; init(); }).catch(function (e) { document.querySelector('main').insertAdjacentHTML('afterbegin', '<p class="warn">Ошибка загрузки справочника: ' + html(e.message) + '</p>'); console.error(e); });
+  // T-24: перерисовка при смене темы
+  if (typeof document !== 'undefined') document.addEventListener('themechange', function () { if (chart) drawChart(); });
 })(typeof window !== 'undefined' ? window : this);

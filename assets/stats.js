@@ -331,4 +331,6 @@ var xm2 = mean(t.x), ym2 = mean(t.y), dx = t.x.map(function (v) { return v - xm2
     newTask(seedFromUrl());
   }
   SITE.json('data/reference.json').then(function (r) { ref = r; init(); }).catch(function (e) { document.querySelector('main').insertAdjacentHTML('afterbegin', '<p class="warn">Ошибка загрузки справочника: ' + html(e.message) + '</p>'); console.error(e); });
+  // T-24: перерисовка при смене темы
+  if (typeof document !== 'undefined') document.addEventListener('themechange', function () { if (chart) drawChart(solved); });
 })(typeof window !== 'undefined' ? window : this);

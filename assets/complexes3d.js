@@ -9,7 +9,7 @@
     var chart2 = null;
   var COL = ['#1f4fa8', '#a5281b', '#146c36', '#6a1b9a', '#a84300', '#0f6e60', '#ad1457'];
   var COLD = ['#8fb4ff', '#ff8a7a', '#5fd68f', '#d7a6f0', '#ffb070', '#5fd3c4', '#f48fb1'];
-  function dark() { return !!(window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches); }
+  function dark() { return !!(window.SITE && SITE.isDark ? SITE.isDark() : window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches); }
   function fmt(x, d) { return x.toFixed(d).replace('.', ',').replace('-', '−'); }
   function sci(x) { if (!isFinite(x)) return '—'; if (x === 0) return '0'; if (x >= 0.001 && x < 1000) return String(+x.toPrecision(3)).replace('.', ','); var s = x.toExponential(2).split('e'); return s[0].replace('.', ',') + '·10' + s[1].replace('+', '').replace('-', '⁻').replace(/\d/g, function (c) { return '⁰¹²³⁴⁵⁶⁷⁸⁹'[+c]; }); }
   function html(s) { return String(s).replace(/[&<>]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]; }); }
@@ -194,7 +194,7 @@
     $('zsel').addEventListener('change', function () { refresh(true); });
     $('stack').addEventListener('toggle', drawStack);
     window.addEventListener('resize', function () { refresh(false); });
-    if (window.matchMedia) matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function () { refresh(false); });
+    document.addEventListener('themechange', function () { refresh(false); });
     // 3D-блок рисуется, только когда открыт
     $('sec3d').addEventListener('toggle', function () { if ($('sec3d').open) refresh(true); });
     refresh(true);

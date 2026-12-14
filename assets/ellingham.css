@@ -1,3 +1,6 @@
+:root{--t_ellingham1:var(--acc);--t_ellingham2:var(--acc);--t_ellingham3:#fff;--t_ellingham4:#146c36;--t_ellingham5:#a5281b;--t_ellingham6:#a5281b;--t_ellingham7:#1f4fa8}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--t_ellingham1:#8fb4ff;--t_ellingham2:#8fb4ff;--t_ellingham3:#0b0f18;--t_ellingham4:#5fd68f;--t_ellingham5:#ff8a7a;--t_ellingham6:#ff8a7a;--t_ellingham7:#9cbcff}}
+:root[data-theme="dark"]{--t_ellingham1:#8fb4ff;--t_ellingham2:#8fb4ff;--t_ellingham3:#0b0f18;--t_ellingham4:#5fd68f;--t_ellingham5:#ff8a7a;--t_ellingham6:#ff8a7a;--t_ellingham7:#9cbcff}
 .chartbox.tall{height:380px}
 .top h1{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.2}
 .chks{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:6px}
@@ -24,9 +27,8 @@ svg.cell text.sv-in{fill:#1d2433}
 svg.cell text.sv-green{fill:#146c36}
 svg.cell text.sv-red{fill:#a5281b}
 svg.cell text.sv-blue{fill:#1f4fa8}
-@media(prefers-color-scheme:dark){
-.chips button.on,.btn{background:#8fb4ff;border-color:#8fb4ff;color:#0b0f18}
-.ok{color:#5fd68f}.no{color:#ff8a7a}
-svg.cell text.sv-card.sv-red{fill:#ff8a7a}
-svg.cell text.sv-card.sv-blue{fill:#9cbcff}
-}
+.chips button.on,.btn{background:var(--t_ellingham1);border-color:var(--t_ellingham2);color:var(--t_ellingham3)}
+.ok{color:var(--t_ellingham4)}
+.no{color:var(--t_ellingham5)}
+svg.cell text.sv-card.sv-red{fill:var(--t_ellingham6)}
+svg.cell text.sv-card.sv-blue{fill:var(--t_ellingham7)}

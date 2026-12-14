@@ -1,6 +1,9 @@
+:root{--t_style1:#f3f5f9;--t_style2:#fff;--t_style3:#1d2433;--t_style4:#5d6779;--t_style5:#d8dde6;--t_style6:#2f6fde;--t_style7:#1f4fa8;--t_style8:#1a8a4a;--t_style9:#8590a3;--t_style10:#1f2a44;--t_style11:#6a4bc4;--t_style12:#b0410b;--t_style13:#0f766e;--t_style14:#1d4ed8;--t_style15:#a21caf;--t_style16:#4d7c0f;--t_style17:#56607a;--t_style18:#fff;--t_style19:var(--acc2)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--t_style1:#10141c;--t_style2:#1a2030;--t_style3:#e6eaf2;--t_style4:#9aa5ba;--t_style5:#2c3448;--t_style6:#6ea0ff;--t_style7:#9cbcff;--t_style8:#4cc582;--t_style9:#7d889c;--t_style10:#0b0f18;--t_style11:#b3a1f5;--t_style12:#fdab7a;--t_style13:#5fd3c5;--t_style14:#8fb4ff;--t_style15:#ec9cf5;--t_style16:#a8d36a;--t_style17:#b3bccf;--t_style18:#0b0f18;--t_style19:var(--acc2)}}
+:root[data-theme="dark"]{--t_style1:#10141c;--t_style2:#1a2030;--t_style3:#e6eaf2;--t_style4:#9aa5ba;--t_style5:#2c3448;--t_style6:#6ea0ff;--t_style7:#9cbcff;--t_style8:#4cc582;--t_style9:#7d889c;--t_style10:#0b0f18;--t_style11:#b3a1f5;--t_style12:#fdab7a;--t_style13:#5fd3c5;--t_style14:#8fb4ff;--t_style15:#ec9cf5;--t_style16:#a8d36a;--t_style17:#b3bccf;--t_style18:#0b0f18;--t_style19:var(--acc2)}
 /* Общий стиль справочника. Сначала телефон (390 px), потом широкий экран. */
 :root{--bg:#f3f5f9;--card:#fff;--ink:#1d2433;--mut:#5d6779;--line:#d8dde6;--acc:#2f6fde;--acc2:#1f4fa8;--ok:#1a8a4a;--soon:#8590a3;--top:#1f2a44}
-@media(prefers-color-scheme:dark){:root{--bg:#10141c;--card:#1a2030;--ink:#e6eaf2;--mut:#9aa5ba;--line:#2c3448;--acc:#6ea0ff;--acc2:#9cbcff;--ok:#4cc582;--soon:#7d889c;--top:#0b0f18}}
+:root{--bg:var(--t_style1);--card:var(--t_style2);--ink:var(--t_style3);--mut:var(--t_style4);--line:var(--t_style5);--acc:var(--t_style6);--acc2:var(--t_style7);--ok:var(--t_style8);--soon:var(--t_style9);--top:var(--t_style10)}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
@@ -74,7 +77,13 @@ body.vpage{display:flex;flex-direction:column;height:100vh;height:100dvh;overflo
 .sitenav a[aria-current=page]{font-weight:700;text-decoration:underline}
 .navgt{font-weight:700;font-size:13.5px;border-left:4px solid var(--gc,#64748b);padding-left:6px;margin:2px 0 2px;color:var(--gc,#64748b)}
 .g-structure{--gc:#6a4bc4}.g-thermo{--gc:#b0410b}.g-solutions{--gc:#0f766e}.g-electro{--gc:#1d4ed8}.g-nuclear{--gc:#a21caf}.g-stats{--gc:#4d7c0f}.g-other{--gc:#56607a}
-@media(prefers-color-scheme:dark){.g-structure{--gc:#b3a1f5}.g-thermo{--gc:#fdab7a}.g-solutions{--gc:#5fd3c5}.g-electro{--gc:#8fb4ff}.g-nuclear{--gc:#ec9cf5}.g-stats{--gc:#a8d36a}.g-other{--gc:#b3bccf}}
+.g-structure{--gc:var(--t_style11)}
+.g-thermo{--gc:var(--t_style12)}
+.g-solutions{--gc:var(--t_style13)}
+.g-electro{--gc:var(--t_style14)}
+.g-nuclear{--gc:var(--t_style15)}
+.g-stats{--gc:var(--t_style16)}
+.g-other{--gc:var(--t_style17)}
 .searchbox{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 14px}
 .searchbox label{display:block;font-weight:600;margin-bottom:6px}
 .searchbox input{width:100%;padding:9px 12px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink);font-size:16px}
@@ -95,7 +104,8 @@ body.vpage{display:flex;flex-direction:column;height:100vh;height:100dvh;overflo
 .foot a,footer a,main a:not(.btn):not(.hlink),.vpanel a:not(.btn){color:var(--acc2)}
 @media(max-width:480px){.top .tabs a{padding:5px 7px}.top h1{flex:0 1 auto}.top .navbtn{margin-left:auto}}
 @media(max-width:420px){.navbtn .navtxt{display:none}.navbtn{padding:6px 9px;font-size:16px}}
-@media(prefers-color-scheme:dark){button.btn,.btn,button.on,.chips button.on{color:#0b0f18}button.btn.alt,.btn.alt{color:var(--acc2)}}
+button.btn,.btn,button.on,.chips button.on{color:var(--t_style18)}
+button.btn.alt,.btn.alt{color:var(--t_style19)}
 /* T-20: тренажёры */
 .trainer .trtask{margin:4px 0 8px}
 .trainer .trtask p{margin:4px 0}
@@ -107,3 +117,15 @@ body.vpage{display:flex;flex-direction:column;height:100vh;height:100dvh;overflo
 .trainer .trch input{width:20px;height:20px}
 .trainer .trsol{border-top:1px solid var(--line);margin-top:8px;padding-top:4px;font-size:14px}
 .trainer .trsol li{margin:3px 0}
+
+/* T-24: переключатель темы */
+.themebtn{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;padding:0 6px;background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.45);border-radius:8px;font-size:20px;line-height:1;cursor:pointer}
+.themebtn:focus-visible,.navbtn:focus-visible{outline:2px solid #fff;outline-offset:2px}
+@media(max-width:480px){.top .themebtn{margin-left:auto}.top .navbtn{margin-left:0}}
+/* 3D-страницы с вкладками: на узком экране заголовок «3D» (и так скрыт, ширина 0) убираем из потока, отступы меньше */
+@media(max-width:480px){.top:has(.tabs){gap:6px;padding-left:8px;padding-right:8px}.top:has(.tabs)>a{font-size:14px}.top:has(.tabs) .tabs a{padding-left:5px;padding-right:5px}.top:has(.tabs) h1{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}}
+/* предупреждения в тёмной теме */
+:root{--t_warn:#b3261e}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--t_warn:#ff8a7a}}
+:root[data-theme="dark"]{--t_warn:#ff8a7a}
+.warn{color:var(--t_warn)}

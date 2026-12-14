@@ -1,3 +1,6 @@
+:root{--t_solubility1:var(--acc);--t_solubility2:var(--acc);--t_solubility3:#fff;--t_solubility4:#146c36;--t_solubility5:#a5281b;--t_solubility6:#a5281b;--t_solubility7:#1f4fa8}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--t_solubility1:#8fb4ff;--t_solubility2:#8fb4ff;--t_solubility3:#0b0f18;--t_solubility4:#5fd68f;--t_solubility5:#ff8a7a;--t_solubility6:#ff8a7a;--t_solubility7:#9cbcff}}
+:root[data-theme="dark"]{--t_solubility1:#8fb4ff;--t_solubility2:#8fb4ff;--t_solubility3:#0b0f18;--t_solubility4:#5fd68f;--t_solubility5:#ff8a7a;--t_solubility6:#ff8a7a;--t_solubility7:#9cbcff}
 .chartbox.tall{height:300px}
 .kgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
 .kf label{display:block;font-size:13px;color:var(--muted,#5d6779);margin-bottom:2px}
@@ -22,9 +25,8 @@ svg.cell text.sv-in{fill:#1d2433}
 svg.cell text.sv-green{fill:#146c36}
 svg.cell text.sv-red{fill:#a5281b}
 svg.cell text.sv-blue{fill:#1f4fa8}
-@media(prefers-color-scheme:dark){
-.chips button.on,.btn{background:#8fb4ff;border-color:#8fb4ff;color:#0b0f18}
-.ok{color:#5fd68f}.no{color:#ff8a7a}
-svg.cell text.sv-card.sv-red{fill:#ff8a7a}
-svg.cell text.sv-card.sv-blue{fill:#9cbcff}
-}
+.chips button.on,.btn{background:var(--t_solubility1);border-color:var(--t_solubility2);color:var(--t_solubility3)}
+.ok{color:var(--t_solubility4)}
+.no{color:var(--t_solubility5)}
+svg.cell text.sv-card.sv-red{fill:var(--t_solubility6)}
+svg.cell text.sv-card.sv-blue{fill:var(--t_solubility7)}

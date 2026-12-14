@@ -142,8 +142,8 @@ function html(s) { return String(s).replace(/[&<>]/g, function (c) { return { '&
   'use strict';
   if (typeof document === 'undefined') return;
   var B = root0, chart = null;
-  var DARK = !!(window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
-  if (typeof Chart !== 'undefined' && DARK) { Chart.defaults.color = '#c9d2e3'; Chart.defaults.borderColor = 'rgba(201,210,227,0.25)'; }
+  function DARK() { return !!(window.SITE && SITE.isDark ? SITE.isDark() : window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches); }
+  if (typeof Chart !== 'undefined' && DARK()) { Chart.defaults.color = '#c9d2e3'; Chart.defaults.borderColor = 'rgba(201,210,227,0.25)'; }
   function $(id) { return document.getElementById(id); }
   function num(id, dflt) { var x = parseFloat(String($(id).value).replace(',', '.')); return isFinite(x) ? x : dflt; }
   function f(x, d) { if (x == null || !isFinite(x)) return '—'; return x.toFixed(d == null ? 2 : d).replace('.', ',').replace('-', '−'); }
@@ -177,11 +177,11 @@ function html(s) { return String(s).replace(/[&<>]/g, function (c) { return { '&
     var bnow = B.beta(id, C, px, ok);
     $('binfo').innerHTML = 'β — вклад самой буферной системы (без вклада H⁺ и OH⁻ воды), общая концентрация C = ' + e(C) + ' моль/л. Максимум при pH = ' + f(bc.max.x, 1) + ' (pK<sub>a</sub> = ' + f(pk, 2) + '), β<sub>max</sub> ≈ ' + f(bc.max.y, 4) + ' моль/(л·ед. pH) ≈ 0,576·C. При текущем pH β = ' + f(bnow, 4) + '.';
     if (typeof Chart === 'undefined') return;
-    var col = DARK ? '#8fb4ff' : '#1f4fa8';
+    var col = DARK() ? '#8fb4ff' : '#1f4fa8';
     var ds = [
       { label: 'β(pH)', data: bc.pts, borderColor: col, backgroundColor: col, pointRadius: 0, borderWidth: 2, tension: 0.2, showLine: true },
-      { label: 'pKₐ', data: [{ x: pk, y: 0 }, { x: pk, y: bc.max.y * 1.1 }], borderColor: DARK ? '#ff8a7a' : '#a5281b', borderDash: [5, 4], pointRadius: 0, borderWidth: 1.5, showLine: true },
-      { label: 'текущий pH', data: [{ x: px, y: 0 }, { x: px, y: bc.max.y * 1.1 }], borderColor: DARK ? '#5fd68f' : '#146c36', borderDash: [2, 3], pointRadius: 0, borderWidth: 1.5, showLine: true }
+      { label: 'pKₐ', data: [{ x: pk, y: 0 }, { x: pk, y: bc.max.y * 1.1 }], borderColor: DARK() ? '#ff8a7a' : '#a5281b', borderDash: [5, 4], pointRadius: 0, borderWidth: 1.5, showLine: true },
+      { label: 'текущий pH', data: [{ x: px, y: 0 }, { x: px, y: bc.max.y * 1.1 }], borderColor: DARK() ? '#5fd68f' : '#146c36', borderDash: [2, 3], pointRadius: 0, borderWidth: 1.5, showLine: true }
     ];
     if (chart) chart.destroy();
     chart = new Chart($('chart'), { type: 'scatter', data: { datasets: ds }, options: { responsive: true, maintainAspectRatio: false, animation: false,
@@ -229,4 +229,6 @@ function html(s) { return String(s).replace(/[&<>]/g, function (c) { return { '&
   document.addEventListener('DOMContentLoaded', function () {
     SITE.json('data/reference.json').then(init).catch(function () { $('res').textContent = 'Не удалось загрузить данные.'; });
   });
+  // T-24: перерисовка при смене темы
+  if (typeof document !== 'undefined') document.addEventListener('themechange', function () { if (chart) calc(); });
 })();

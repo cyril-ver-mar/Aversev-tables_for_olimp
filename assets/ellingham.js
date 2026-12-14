@@ -175,8 +175,8 @@ function html(s) { return String(s).replace(/[&<>]/g, function (c) { return { '&
 (function () {
   'use strict';
   var E = root0, chart = null, tapT = null;
-  var DARK = !!(typeof window !== 'undefined' && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
-  var COL = DARK ? ['#8fb4ff', '#ff8a7a', '#5fd68f', '#d7a6f0', '#ffb070', '#5fd3c4', '#d5dbe8', '#f48fb1', '#c5cddb', '#d7b899', '#4dd0e1', '#aed581', '#ce93d8', '#ffcc80', '#9fa8da', '#f48fb1', '#bcaaa4', '#80cbc4', '#e6ee9c', '#b0bec5'] : ['#1f4fa8', '#a5281b', '#146c36', '#6a1b9a', '#a84300', '#0f6e60', '#2c3e50', '#ad1457', '#4f5b66', '#5d4037', '#006064', '#33691e', '#4a148c', '#b34700', '#1a237e', '#880e4f', '#4e342e', '#004d40', '#5f6400', '#37474f'];
+  function DARK() { return !!(window.SITE && SITE.isDark ? SITE.isDark() : typeof window !== 'undefined' && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches); }
+  function COL() { return DARK() ? ['#8fb4ff', '#ff8a7a', '#5fd68f', '#d7a6f0', '#ffb070', '#5fd3c4', '#d5dbe8', '#f48fb1', '#c5cddb', '#d7b899', '#4dd0e1', '#aed581', '#ce93d8', '#ffcc80', '#9fa8da', '#f48fb1', '#bcaaa4', '#80cbc4', '#e6ee9c', '#b0bec5'] : ['#1f4fa8', '#a5281b', '#146c36', '#6a1b9a', '#a84300', '#0f6e60', '#2c3e50', '#ad1457', '#4f5b66', '#5d4037', '#006064', '#33691e', '#4a148c', '#b34700', '#1a237e', '#880e4f', '#4e342e', '#004d40', '#5f6400', '#37474f']; }
   var DEF = ['C/CO', 'C/CO2', 'H2/H2O', 'Fe/FeO', 'Al', 'Zn', 'Cu'];
   function $(id) { return document.getElementById(id); }
   function f(x, d) { if (x == null || !isFinite(x)) return '—'; return x.toFixed(d).replace('.', ',').replace('-', '−'); }
@@ -255,7 +255,7 @@ function html(s) { return String(s).replace(/[&<>]/g, function (c) { return { '&
   function init(ref) {
     E.setRef(ref);
     var ls = E.lines();
-    ls.forEach(function (l, i) { colorOf[l.id] = COL[i % COL.length]; });
+    ls.forEach(function (l, i) { colorOf[l.id] = COL()[i % COL().length]; });
     $('lines').innerHTML = ls.map(function (l) { return '<label><input type="checkbox" class="lchk" value="' + l.id + '"' + (DEF.indexOf(l.id) >= 0 ? ' checked' : '') + '> <i style="background:' + colorOf[l.id] + '"></i>' + esc(l.label) + '</label>'; }).join('');
     $('lines').onchange = update; $('cmpA').onchange = info; $('cmpB').onchange = info;
     $('all').onclick = function () { [].forEach.call(document.querySelectorAll('.lchk'), function (c) { c.checked = true; }); update(); };
@@ -269,5 +269,7 @@ function html(s) { return String(s).replace(/[&<>]/g, function (c) { return { '&
       SITE.json('data/reference.json').then(init).catch(function (e) { $('res').textContent = 'Не удалось загрузить данные.'; });
     });
   }
+  // T-24: перерисовка при смене темы
+  if (typeof document !== 'undefined') document.addEventListener('themechange', function () { if (!Object.keys(colorOf).length) return; E.lines().forEach(function (l, i) { colorOf[l.id] = COL()[i % COL().length]; }); [].forEach.call(document.querySelectorAll('#lines .lchk'), function (c) { var sw = c.parentNode.querySelector('i'); if (sw) sw.style.background = colorOf[c.value]; }); update(); });
 })();
-  if (typeof Chart !== 'undefined' && typeof window !== 'undefined' && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches) { Chart.defaults.color = '#c9d2e3'; Chart.defaults.borderColor = 'rgba(201,210,227,0.25)'; }
+  if (typeof Chart !== 'undefined' && SITE.isDark()) { Chart.defaults.color = '#c9d2e3'; Chart.defaults.borderColor = 'rgba(201,210,227,0.25)'; }

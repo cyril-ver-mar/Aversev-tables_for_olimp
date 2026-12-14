@@ -1,3 +1,6 @@
+:root{--t_stats1:#fff}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--t_stats1:#0b0f18}}
+:root[data-theme="dark"]{--t_stats1:#0b0f18}
 main.stats{max-width:760px;margin:0 auto;padding:10px 12px 8px}
 .chips{display:flex;gap:6px;flex-wrap:wrap}
 .chips button{flex:1 1 150px;padding:10px 12px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;font-size:14px;min-height:42px}
@@ -54,4 +57,4 @@ table.calc tr.sum th,table.calc tr.sum td{background:var(--bg);font-weight:700}
 .mth .fr>span:last-child{padding:0 3px}
 .mth .sqb{border-top:1px solid currentColor;padding:0 2px}
 .mth .ov{text-decoration:overline}
-@media(prefers-color-scheme:dark){.chips button.on{color:#0b0f18}}
+.chips button.on{color:var(--t_stats1)}

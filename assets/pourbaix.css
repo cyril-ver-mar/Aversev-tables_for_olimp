@@ -1,3 +1,6 @@
+:root{--t_pourbaix1:#1d4f9c}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--t_pourbaix1:var(--acc2)}}
+:root[data-theme="dark"]{--t_pourbaix1:var(--acc2)}
 #plot{width:100%}
 #plot canvas{display:block;max-width:100%;touch-action:manipulation;cursor:crosshair;border-radius:6px}
 .legend{display:flex;flex-wrap:wrap;gap:6px 10px;margin:8px 0;font-size:13px}
@@ -8,4 +11,4 @@
 .rx{font-weight:600}
 #toggles .chk{display:flex;gap:8px;align-items:flex-start;margin:6px 0;font-size:14px}
 .foot a,footer a{color:#1d4f9c}
-@media(prefers-color-scheme:dark){.foot a,footer a{color:var(--acc2)}}
+.foot a,footer a{color:var(--t_pourbaix1)}

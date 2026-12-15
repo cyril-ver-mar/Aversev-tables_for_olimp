@@ -204,6 +204,35 @@
     iso.R = R; iso.maxPos = mp; iso.maxNeg = mn; iso.fn = fn; return iso;
   }
 
+
+  // ---------- «учебная капля»: схематичный меш (поверхность вращения) ----------
+  // Острый конец в ядре, вытянутая большая доля вдоль оси dir, маленькая задняя доля в противоположную сторону.
+  // Профиль доли: радиус(t) = w·t·(1 − t)^0.45, t ∈ [0, 1] — конус у ядра, скруглённый дальний конец.
+  var DROP = { len: 4.0, wid: 2.2, backLen: 1.3, backWid: 0.85 };
+  function dropLobe(dir, len, wid, sign) {
+    var NU = 36, NP = 40, pos = [], idx = [], i, j;
+    var d = dir.slice(), dl = Math.sqrt(d[0] * d[0] + d[1] * d[1] + d[2] * d[2]); d = [d[0] / dl * sign, d[1] / dl * sign, d[2] / dl * sign];
+    var up = Math.abs(d[2]) < 0.9 ? [0, 0, 1] : [1, 0, 0];
+    var u = [up[1] * d[2] - up[2] * d[1], up[2] * d[0] - up[0] * d[2], up[0] * d[1] - up[1] * d[0]], ul = Math.sqrt(u[0] * u[0] + u[1] * u[1] + u[2] * u[2]); u = [u[0] / ul, u[1] / ul, u[2] / ul];
+    var v = [d[1] * u[2] - d[2] * u[1], d[2] * u[0] - d[0] * u[2], d[0] * u[1] - d[1] * u[0]];
+    for (i = 0; i <= NU; i++) {
+      var t = i / NU, z = len * t, rr = wid / 2 * (t * Math.pow(1 - t, 0.45)) / 0.4073447;
+      for (j = 0; j <= NP; j++) {
+        var ph = 2 * Math.PI * j / NP, c = Math.cos(ph) * rr, s2 = Math.sin(ph) * rr;
+        pos.push(d[0] * z + u[0] * c + v[0] * s2, d[1] * z + u[1] * c + v[1] * s2, d[2] * z + u[2] * c + v[2] * s2);
+      }
+    }
+    for (i = 0; i < NU; i++) for (j = 0; j < NP; j++) {
+      var a = i * (NP + 1) + j, b = a + NP + 1;
+      idx.push(a, b, a + 1, b, b + 1, a + 1);
+    }
+    return { positions: new Float32Array(pos), indices: new Uint32Array(idx) };
+  }
+  // возвращает { pos, neg } — большая доля и маленькая задняя доля одной гибридной орбитали с осью dir
+  function dropScheme(dir) {
+    return { pos: dropLobe(dir, DROP.len, DROP.wid, 1), neg: dropLobe(dir, DROP.backLen, DROP.backWid, -1), ratio: DROP.len / DROP.wid };
+  }
+
   // ---------- Хюккель ----------
   function jacobi(A) { // симметричная матрица → { vals, vecs[i] = i-й собственный вектор }
     var n = A.length, a = A.map(function (r) { return r.slice(); }), V = []; for (var i = 0; i < n; i++) { V.push(new Array(n).fill(0)); V[i][i] = 1; }
@@ -250,6 +279,6 @@
   }
 
   var api = { fact: fact, laguerre: laguerre, radial: radial, radialInfo: radialInfo, NAMES: NAMES, legendre: legendre, Ylm: Ylm, compInfo: compInfo, ang: ang,
-    marchLattice: marchLattice, atomicOrbital: atomicOrbital, polarSurface: polarSurface, makeAO: makeAO, cartLattice: cartLattice, isoBoth: isoBoth, hybridField: hybridField, hybridIso: hybridIso, jacobi: jacobi, huckel: huckel, fillD: fillD, huckelY: huckelY, levelY: levelY };
+    marchLattice: marchLattice, atomicOrbital: atomicOrbital, polarSurface: polarSurface, makeAO: makeAO, cartLattice: cartLattice, isoBoth: isoBoth, hybridField: hybridField, hybridIso: hybridIso, dropScheme: dropScheme, jacobi: jacobi, huckel: huckel, fillD: fillD, huckelY: huckelY, levelY: levelY };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.OrbMath = api;
 })(typeof window !== 'undefined' ? window : this);

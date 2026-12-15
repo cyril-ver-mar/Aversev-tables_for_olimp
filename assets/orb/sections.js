@@ -133,7 +133,7 @@
   };
   SEC.push({ id: 'hyb', title: 'Гибриды', create: function (ctx, el, group) {
     var HFR = 0.35;
-    function frameH() { return st.mode === 'drop' ? (st.t.indexOf('d') >= 0 ? 7.5 : 6.5) : st.t.indexOf('d') >= 0 ? 19 : 8.5; }
+    function frameH() { return st.mode === 'drop' ? 5.2 : st.t.indexOf('d') >= 0 ? 19 : 8.5; }
     function fracH() { return st.mode === 'drop' ? 0.12 : HFR; }
     var st = { t: 'sp3', i: -1, op: 0.8, nuc: 1, mode: 'drop' }, body = new ctx.THREE.Group(); group.add(body);
     el.innerHTML = '<h2>Гибридные орбитали</h2><div class="seg" id="hmode" role="group" aria-label="Форма гибридных орбиталей"><button type="button" data-v="drop" class="on" aria-pressed="true">Учебная капля</button><button type="button" data-v="hyd" aria-pressed="false">Водородоподобная</button></div><div class="pills" id="htype"></div><div class="row"><label>Показать</label><select id="hi"></select></div><div class="row"><label>Прозрачность</label><input type="range" id="hop" min="25" max="100" value="80"></div><div class="infoBox" id="hinfo"></div>' +
@@ -146,7 +146,7 @@
       H.cache = H.cache || {};
       H.h.forEach(function (f, n) {
         if (st.i >= 0 && st.i !== n) return;
-        var ck = st.mode + n, iso = H.cache[ck] || (H.cache[ck] = window.OrbMath.hybridIso(f.terms, { n: nsh, frac: fracH(), mode: st.mode }));
+        var ck = st.mode + n, iso = H.cache[ck] || (H.cache[ck] = st.mode === 'drop' ? window.OrbMath.dropScheme(H.dirs[n]) : window.OrbMath.hybridIso(f.terms, { n: nsh, frac: fracH() }));
         // порядок отрисовки задаётся при создании (renderOrder), поэтому при вращении ничего не «прыгает»
         if (iso.pos.indices.length) body.add(ctx.mesh(iso.pos, RED, { opacity: st.op }));
         if (iso.neg.indices.length) body.add(ctx.mesh(iso.neg, BLUE, { opacity: st.op }));
@@ -162,7 +162,7 @@
       $(el, '#hinfo').innerHTML = '<b>' + H.name + '</b> — ' + H.geom + '. Орбиталей: ' + H.h.length + '. Состав (в среднем на одну орбиталь): s ' + fmt(sPct, 1) + ' %, p ' + fmt(pPct, 1) + ' %' + (dPct ? ', d ' + fmt(dPct, 1) + ' %' : '') + '.<br>Углы: ' + H.pairs.map(function (p) { return fmt(ctx.val('hyb.' + p[2]), 1) + '°'; }).join(' и ') + '.' + (H.note ? '<br>' + H.note : '');
       var o = '<option value="-1">все ' + H.h.length + '</option>'; H.h.forEach(function (f, n) { o += '<option value="' + n + '"' + (n === st.i ? ' selected' : '') + '>№ ' + (n + 1) + '</option>'; }); $(el, '#hi').innerHTML = o;
       $(el, '#hform').innerHTML = '<span class="sw" style="background:#e0453a"></span>большая доля — «+», <span class="sw" style="background:#2f6fde"></span>малая — «−». ' + (st.mode === 'drop'
-        ? 'Учебная капля: изоповерхность ψ = Σ c·Y·e^(−ρ/2) на уровне 12 % от максимума |ψ|. Радиальная часть без узла, общая для s, p и d, поэтому выходит привычная вытянутая капля от ядра с маленькой задней долей.'
+        ? 'Учебная капля — схема: геометрическая поверхность вращения, а не изоповерхность ψ. Острый конец в ядре, вытянутая большая доля вдоль оси гибрида (длина к ширине ≈ 1,8) и маленькая задняя доля противоположного знака.'
         : 'Водородоподобная: изоповерхность ψ = Σ c·R(r)·Y на уровне 35 % от максимума |ψ|; R(r) — настоящие радиальные функции: 2s и 2p для sp, sp², sp³; 3s, 3p и 3d для sp³d и sp³d². У 2s и 3s есть радиальные узлы, поэтому доли шире и отходят от ядра, а у типов с d появляются дополнительные оболочки. Знак 2s выбран так, чтобы её внешняя часть совпадала по знаку с p-долей вдоль оси гибрида.') + ' Цифры на дугах — углы между осями гибридных орбиталей.';
       ctx.render();
     }

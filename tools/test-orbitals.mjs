@@ -154,4 +154,18 @@ eq('d6 высокоспиновый: неспаренных', unp(M.fillD(oh, 6,
   eq('без mode — водородоподобный режим (другая поверхность)', Math.abs(h3.maxNeg - d3.maxNeg) > 1e-6 ? 1 : 0, 1, 0);
 }
 
+// T-25: «учебная капля» — схематичный меш: вытянутая доля от ядра, длина/ширина ≥ 1,4, малая задняя доля, лепестки sp3 не пересекаются
+{
+  const S3 = Math.sqrt(3), dirs = [[1, 1, 1], [1, -1, -1], [-1, 1, -1], [-1, -1, 1]].map((d) => d.map((c) => c / S3));
+  const sc = M.dropScheme(dirs[0]), P = sc.pos.positions, d = dirs[0];
+  let zmin = 1e9, zmax = -1e9, perp = 0, half = 0;
+  for (let i = 0; i < P.length; i += 3) { const x = P[i], y = P[i + 1], z = P[i + 2], t = x * d[0] + y * d[1] + z * d[2], rr = Math.hypot(x, y, z); zmin = Math.min(zmin, t); zmax = Math.max(zmax, t); perp = Math.max(perp, Math.hypot(x - t * d[0], y - t * d[1], z - t * d[2])); if (rr > 1e-6) half = Math.max(half, Math.acos(Math.max(-1, Math.min(1, t / rr)))); }
+  eq('схема: острый конец большой доли в ядре', Math.abs(zmin) < 1e-5 ? 1 : 0, 1, 0);
+  eq('схема: длина/ширина большой доли ≥ 1,4', (zmax - zmin) / (2 * perp) >= 1.4 ? 1 : 0, 1, 0);
+  let nmin = 1e9, nmax = -1e9; const N = sc.neg.positions;
+  for (let i = 0; i < N.length; i += 3) { const t = N[i] * d[0] + N[i + 1] * d[1] + N[i + 2] * d[2]; nmin = Math.min(nmin, t); nmax = Math.max(nmax, t); }
+  eq('схема: задняя доля напротив и меньше большой', nmax <= 1e-5 && nmin < 0 && -nmin < zmax ? 1 : 0, 1, 0);
+  eq('схема: полуугол доли sp3 меньше половины угла 109,5° (лепестки не сливаются)', half < Math.acos(-1 / 3) / 2 ? 1 : 0, 1, 0);
+}
+
 console.log(bad ? 'ОШИБОК: ' + bad : 'всё в порядке'); process.exit(bad ? 1 : 0);

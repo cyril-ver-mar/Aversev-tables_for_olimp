@@ -149,6 +149,8 @@
   var cv, ctx, W = 0, H = 0, dpr = 1;
   var view = { x0: 0, y0: 0, s: 8 }; // x0,y0 — координаты левого нижнего угла в единицах (N,Z); s — пикселей на единицу
   var colorMode = 'decay', sel = null, chainList = [], showChain = true, maxN = 180, maxZ = 120;
+  var SYM = {};
+  function symTable() { NU.forEach(function (o) { if (o.z > 0 && o.sym && !SYM[o.z]) SYM[o.z] = o.sym; }); }
   function px(n) { return (n - view.x0) * view.s; }
   function py(z) { return H - (z - view.y0) * view.s; }
   function nAt(x) { return view.x0 + x / view.s; }
@@ -169,23 +171,44 @@
     var s = view.s, x, y;
     var n1 = Math.max(0, Math.floor(view.x0)), n2 = Math.min(maxN, Math.ceil(nAt(W)) + 1), z1 = Math.max(0, Math.floor(view.y0)), z2 = Math.min(maxZ, Math.ceil(zAt(0)) + 1);
     var i, o;
+    var dimOn = showChain && chainList.length > 1, inChain = {};
+    if (dimOn) chainList.forEach(function (c) { inChain[key(c.o.z, c.o.n)] = 1; });
     for (i = 0; i < NU.length; i++) {
       o = NU[i]; if (o.z === 0) continue; // нейтрон
       if (o.n < n1 - 1 || o.n > n2 || o.z < z1 - 1 || o.z > z2) continue;
       x = px(o.n); y = py(o.z) - s;
+      ctx.globalAlpha = (dimOn && !inChain[key(o.z, o.n)]) ? 0.16 : 1;
       ctx.fillStyle = color(o); ctx.fillRect(x, y, Math.max(1, s - (s > 4 ? 1 : 0)), Math.max(1, s - (s > 4 ? 1 : 0)));
     }
+    ctx.globalAlpha = 1;
     // цепочка
     if (showChain && chainList.length > 1 && s > 2) {
-      ctx.lineWidth = Math.max(1.6, s * 0.14);
-      for (i = 0; i < chainList.length - 1; i++) {
-        var a = chainList[i].o, b = chainList[i + 1].o, acol = arrowColor(chainList[i].mode);
-        ctx.strokeStyle = acol; ctx.fillStyle = acol;
-        var ax = px(a.n) + s / 2, ay = py(a.z) - s / 2, bx = px(b.n) + s / 2, by = py(b.z) - s / 2;
-        ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, by); ctx.stroke();
-        var ang = Math.atan2(by - ay, bx - ax), hl = Math.min(9, s * 0.6);
-        ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(bx - hl * Math.cos(ang - 0.4), by - hl * Math.sin(ang - 0.4)); ctx.lineTo(bx - hl * Math.cos(ang + 0.4), by - hl * Math.sin(ang + 0.4)); ctx.closePath(); ctx.fill();
-      }
+      var lw = Math.max(1.6, s * 0.14), hl0 = 0;
+      ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+      if (s > 4) { ctx.strokeStyle = '#0b0f18'; ctx.lineWidth = 1.2; chainList.forEach(function (c) { if (!c.o.missing) ctx.strokeRect(px(c.o.n) + 0.6, py(c.o.z) - s + 0.6, s - 1.7, s - 1.7); }); }
+      // три прохода: тёмная кайма, светлая кайма, цветная стрелка — читается на ячейке любого цвета
+      [[ '#0b0f18', Math.min(3.4, s * 0.3 + 1) ], [ '#ffffff', Math.min(1.8, s * 0.15 + 0.6) ], [ null, 0 ]].forEach(function (pass) {
+        for (var q = 0; q < chainList.length - 1; q++) {
+          var a = chainList[q].o, b = chainList[q + 1].o, acol = pass[0] || arrowColor(chainList[q].mode);
+          var ax = px(a.n) + s / 2, ay = py(a.z) - s / 2, bx = px(b.n) + s / 2, by = py(b.z) - s / 2;
+          var ang = Math.atan2(by - ay, bx - ax), hl = Math.max(6, Math.min(10, s * 0.7)) + (pass[0] ? pass[1] * 0.6 : 0), w = lw + pass[1];
+          ctx.strokeStyle = acol; ctx.fillStyle = acol; ctx.lineWidth = w;
+          ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx - Math.cos(ang) * hl * 0.5, by - Math.sin(ang) * hl * 0.5); ctx.stroke();
+          ctx.lineWidth = pass[0] ? pass[1] : 0.01;
+          ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(bx - hl * Math.cos(ang - 0.4), by - hl * Math.sin(ang - 0.4)); ctx.lineTo(bx - hl * Math.cos(ang + 0.4), by - hl * Math.sin(ang + 0.4)); ctx.closePath(); ctx.fill(); if (pass[0]) ctx.stroke();
+        }
+      });
+      // подписи членов цепочки (с белой каймой), чтобы без нажатия было видно, кто есть кто
+      ctx.font = '600 11px system-ui,sans-serif'; ctx.textBaseline = 'middle'; ctx.lineWidth = 3; ctx.strokeStyle = '#fff'; ctx.fillStyle = '#0b0f18'; ctx.lineJoin = 'round';
+      var lastPt = [];
+      chainList.forEach(function (c, q) {
+        if (c.o.missing) return;
+        var lx = px(c.o.n) + s + 3, ly = py(c.o.z) - s / 2, tx = nucName(c.o);
+        if (lx > W - 30 || ly < 6 || ly > H - 16) return;
+        if (lastPt.some(function (u) { return Math.abs(u[0] - lx) < 30 && Math.abs(u[1] - ly) < 13; }) && q !== 0 && q !== chainList.length - 1) return;
+        lastPt.push([lx, ly]);
+        ctx.textAlign = 'left'; ctx.strokeText(tx, lx, ly); ctx.fillText(tx, lx, ly);
+      });
     }
     // выделение
     if (sel) { ctx.strokeStyle = '#ff00aa'; ctx.lineWidth = 2.5; ctx.strokeRect(px(sel.n) - 1.5, py(sel.z) - s - 1.5, s + 2, s + 2); }
@@ -195,7 +218,9 @@
     ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
     for (var nn = Math.ceil(n1 / stepN) * stepN; nn <= n2; nn += stepN) { var xx = px(nn) + s / 2; if (xx < 24 || xx > W) continue; ctx.fillText(nn, xx, H - 2); }
     ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
-    for (var zz = Math.ceil(z1 / stepZ) * stepZ; zz <= z2; zz += stepZ) { var yy = py(zz) - s / 2; if (yy < 0 || yy > H - 14) continue; ctx.fillText(zz, 2, yy); }
+    var stepL = niceStep(Math.max(1, 15 / s)); ctx.font = '600 11px system-ui,sans-serif';
+    for (var zz = Math.ceil(z1 / stepL) * stepL; zz <= z2; zz += stepL) { var yy = py(zz) - s / 2; if (yy < 12 || yy > H - 14) continue; var sy = SYM[zz]; var lb = zz + (sy ? ' ' + sy : ''); ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(255,255,255,.9)'; ctx.strokeText(lb, 2, yy); ctx.fillStyle = '#0b0f18'; ctx.fillText(lb, 2, yy); }
+    ctx.font = '11px system-ui,sans-serif'; ctx.fillStyle = '#333';
     ctx.textAlign = 'right'; ctx.textBaseline = 'top'; ctx.fillText('N →', W - 4, 2);
     ctx.textAlign = 'left'; ctx.fillText('Z ↑', 2, 2);
   }
@@ -314,7 +339,7 @@
   }
   var SERIES = [['U-238', 'ряд урана-238'], ['U-235', 'ряд урана-235'], ['Th-232', 'ряд тория-232'], ['Np-237', 'ряд нептуния-237'], ['Sr-90', 'Sr-90 → Zr-90'], ['C-14', 'C-14 → N-14']];
   function init(data) {
-    setData(data);
+    setData(data); symTable();
     cv = $('cv'); ctx = cv.getContext('2d');
     resize(); fitAll();
     $('series').innerHTML = SERIES.map(function (s) { return '<button type="button" class="btn" data-s="' + s[0] + '">' + s[1] + '</button>'; }).join('');

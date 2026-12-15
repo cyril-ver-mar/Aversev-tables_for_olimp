@@ -117,7 +117,7 @@
   // 2. Гибридные орбитали
   // =====================================================================
   var A = function () { return window.OrbMath.ang; };
-  function lin(terms) { var a = A(); return function (x, y, z) { var s = 0; for (var i = 0; i < terms.length; i++) s += terms[i][0] * a[terms[i][1]](x, y, z); return s; }; }
+  function lin(terms) { var a = A(); var f = function (x, y, z) { var s = 0; for (var i = 0; i < terms.length; i++) s += terms[i][0] * a[terms[i][1]](x, y, z); return s; }; f.terms = terms; return f; }
   var HYB = {
     sp: { name: 'sp', geom: 'линейная', dirs: [[0, 0, 1], [0, 0, -1]], h: [lin([[S(0.5), 's'], [S(0.5), 'pz']]), lin([[S(0.5), 's'], [-S(0.5), 'pz']])], pairs: [[0, 1, 'sp.angle1']], },
     sp2: { name: 'sp²', geom: 'плоский треугольник', dirs: [[1, 0, 0], [-0.5, S(3) / 2, 0], [-0.5, -S(3) / 2, 0]],
@@ -134,13 +134,20 @@
   SEC.push({ id: 'hyb', title: 'Гибриды', create: function (ctx, el, group) {
     var st = { t: 'sp3', i: -1, op: 0.8, nuc: 1 }, body = new ctx.THREE.Group(); group.add(body);
     el.innerHTML = '<h2>Гибридные орбитали</h2><div class="pills" id="htype"></div><div class="row"><label>Показать</label><select id="hi"></select></div><div class="row"><label>Прозрачность</label><input type="range" id="hop" min="25" max="100" value="80"></div><div class="infoBox" id="hinfo"></div>' +
-      '<div class="infoBox"><span class="sw" style="background:#e0453a"></span>большая доля — «+», <span class="sw" style="background:#2f6fde"></span>малая — «−». Форма — угловая часть |ψ|; цифры на дугах — углы между осями гибридных орбиталей.</div>';
+      '<div class="infoBox"><span class="sw" style="background:#e0453a"></span>большая доля — «+», <span class="sw" style="background:#2f6fde"></span>малая — «−». Форма — изоповерхность ψ = e^(−r/a)·(линейная комбинация s, p и d) на уровне 30 % от максимума; радиальная часть одна для всех компонент (упрощение). Цифры на дугах — углы между осями гибридных орбиталей.</div>';
     pills(el, '#htype', Object.keys(HYB).map(function (k) { return [k, HYB[k].name]; }), st.t);
     function rebuild() {
       var H = HYB[st.t]; ctx.clear(body); var f0 = H.h[0], mx = 0, i, j; for (i = 0; i < 200; i++) { var a = Math.acos(1 - 2 * (i + 0.5) / 200), b = i * 2.399963; mx = Math.max(mx, Math.abs(f0(Math.sin(a) * Math.cos(b), Math.sin(a) * Math.sin(b), Math.cos(a)))); }
-      var sc = 1.5 / (mx || 1), L = 2.3;
+      var L = 2.6, nsh = st.t.indexOf('d') >= 0 ? 3 : 2;
       body.add(ctx.sphere(0.09, 0x444444));
-      H.h.forEach(function (f, n) { if (st.i >= 0 && st.i !== n) return; var m = ctx.polar(f, sc, { opacity: st.op }); body.add(m); });
+      H.cache = H.cache || {};
+      H.h.forEach(function (f, n) {
+        if (st.i >= 0 && st.i !== n) return;
+        var iso = H.cache[n] || (H.cache[n] = window.OrbMath.hybridIso(f.terms, { a: 1.7, frac: 0.3 }));
+        // порядок отрисовки задаётся при создании (renderOrder), поэтому при вращении ничего не «прыгает»
+        if (iso.pos.indices.length) body.add(ctx.mesh(iso.pos, RED, { opacity: st.op }));
+        if (iso.neg.indices.length) body.add(ctx.mesh(iso.neg, BLUE, { opacity: st.op }));
+      });
       H.dirs.forEach(function (d, n) { var u = d.map(function (c) { return c / S(d[0] * d[0] + d[1] * d[1] + d[2] * d[2]); }); body.add(ctx.line([[0, 0, 0], [u[0] * L, u[1] * L, u[2] * L]], 0x777777)); body.add(ctx.sprite(String(n + 1), 0.28, '#1d2433', [u[0] * (L + 0.2), u[1] * (L + 0.2), u[2] * (L + 0.2)])); });
       H.pairs.forEach(function (p) {
         var u = norm(H.dirs[p[0]]), v = norm(H.dirs[p[1]]), ang = ctx.val('hyb.' + p[2]), r = 0.8 + 0.18 * H.pairs.indexOf(p), pts = [], w = Math.acos(Math.max(-1, Math.min(1, dot(u, v)))), k;

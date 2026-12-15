@@ -13,6 +13,8 @@ async function main() {
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.setClearColor(0xffffff, 1);
   renderer.localClippingEnabled = true;
+  // Порядок прозрачных объектов фиксирован (renderOrder по порядку создания), а не по расстоянию до камеры: иначе при вращении слои «перескакивают»
+  let roN = 0;
   renderer.domElement.className = 'gl';
   view.insertBefore(renderer.domElement, view.firstChild);
   const scene = new THREE.Scene();
@@ -45,7 +47,7 @@ async function main() {
       o = o || {}; const g = new THREE.BufferGeometry();
       g.setAttribute('position', new THREE.BufferAttribute(data.positions, 3)); g.setIndex(new THREE.BufferAttribute(data.indices, 1)); g.computeVertexNormals();
       const m = new THREE.MeshPhongMaterial({ color, side: THREE.DoubleSide, transparent: (o.opacity != null && o.opacity < 1), opacity: o.opacity == null ? 1 : o.opacity, shininess: 55, depthWrite: !(o.opacity < 1), clippingPlanes: clip ? [clip] : [] });
-      const me = new THREE.Mesh(g, m); me.userData.orbMat = true; return me;
+      const me = new THREE.Mesh(g, m); me.userData.orbMat = true; me.renderOrder = ++roN; return me;
     },
     // полярная поверхность r = |f| с цветом по знаку
     polar(fn, scale, o) {
@@ -54,7 +56,7 @@ async function main() {
       for (let i = 0; i < d.sign.length; i++) { const c = d.sign[i] ? pc : nc; col[3 * i] = c.r; col[3 * i + 1] = c.g; col[3 * i + 2] = c.b; }
       g.setAttribute('position', new THREE.BufferAttribute(d.positions, 3)); g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.setIndex(new THREE.BufferAttribute(d.indices, 1)); g.computeVertexNormals();
       const m = new THREE.MeshPhongMaterial({ vertexColors: true, side: THREE.DoubleSide, transparent: true, opacity: o.opacity == null ? 0.85 : o.opacity, shininess: 50, depthWrite: false });
-      const me = new THREE.Mesh(g, m); me.userData.orbMat = true; return me;
+      const me = new THREE.Mesh(g, m); me.userData.orbMat = true; me.renderOrder = ++roN; return me;
     },
     sphere(r, color, p) { const m = new THREE.Mesh(new THREE.SphereGeometry(r, 20, 14), new THREE.MeshPhongMaterial({ color })); if (p) m.position.set(p[0], p[1], p[2]); return m; },
     line(pts, color, dashed) {
@@ -69,7 +71,7 @@ async function main() {
     sprite(text, h, color, p) {
       const c = document.createElement('canvas'); c.width = 256; c.height = 96; const x = c.getContext('2d');
       x.font = 'bold 56px system-ui, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineWidth = 8; x.strokeStyle = 'rgba(255,255,255,.95)'; x.strokeText(text, 128, 50); x.fillStyle = color || '#222'; x.fillText(text, 128, 50);
-      const t = new THREE.CanvasTexture(c), s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, depthTest: false, transparent: true })); s.scale.set(h * 256 / 96, h, 1); s.renderOrder = 10; if (p) s.position.set(p[0], p[1], p[2]); return s;
+      const t = new THREE.CanvasTexture(c), s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, depthTest: false, transparent: true })); s.scale.set(h * 256 / 96, h, 1); s.renderOrder = 1e9; if (p) s.position.set(p[0], p[1], p[2]); return s;
     },
     clear(g) { for (let i = g.children.length - 1; i >= 0; i--) { const o = g.children[i]; g.remove(o); o.traverse(n => { if (n.geometry) n.geometry.dispose(); if (n.material) { if (n.material.map) n.material.map.dispose(); n.material.dispose(); } }); } },
     setClip(on) { clip = on ? new THREE.Plane(new THREE.Vector3(0, 0, -1), 0) : null; root.traverse(n => { if (n.userData.orbMat) { n.material.clippingPlanes = clip ? [clip] : []; n.material.needsUpdate = true; } }); render(); },

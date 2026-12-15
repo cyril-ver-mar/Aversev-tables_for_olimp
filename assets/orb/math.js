@@ -166,6 +166,27 @@
     return { level: level, pos: marchLattice(lat.ni, lat.nj, lat.nk, lat.pos, lat.val, level), neg: marchLattice(lat.ni, lat.nj, lat.nk, lat.pos, neg, level) };
   }
 
+  // ---------- гибридные орбитали: изоповерхность ψ = g(r)·f(θ,φ) ----------
+  // f — линейная комбинация угловых частей s, p (и d); g(r) = exp(−r/a) — одна общая радиальная часть без узлов (упрощение: настоящие 2s и 2p имеют разные R(r)).
+  // Большая доля (ψ > 0) и малая противоположная (ψ < 0) строятся на ОДНОМ абсолютном уровне frac·ψmax, поэтому малая доля действительно меньше.
+  function hybridField(terms, a0) {
+    var ex = 1 / (a0 || 1), A = ang, nt = terms.length;
+    return function (x, y, z) {
+      var r = Math.sqrt(x * x + y * y + z * z); if (r < 1e-9) return 0;
+      var u = x / r, v = y / r, w = z / r, f = 0, i; for (i = 0; i < nt; i++) f += terms[i][0] * A[terms[i][1]](u, v, w);
+      return Math.exp(-ex * r) * f;
+    };
+  }
+  function hybridIso(terms, opt) {
+    opt = opt || {}; var a0 = opt.a || 0.95, frac = opt.frac || 0.12, fn = hybridField(terms, a0), N = opt.N || 60;
+    var R = a0 * Math.log(1 / (frac * 0.35)), lat = cartLattice([[-R, R], [-R, R], [-R, R]], N, fn), i, mp = 0, mn = 0;
+    for (i = 0; i < lat.val.length; i++) { if (lat.val[i] > mp) mp = lat.val[i]; if (-lat.val[i] > mn) mn = -lat.val[i]; }
+    var ref = Math.max(mp, mn) , level = frac * ref, empty = { positions: new Float32Array(0), indices: new Uint32Array(0) };
+    var neg = new Float32Array(lat.val.length); for (i = 0; i < neg.length; i++) neg[i] = -lat.val[i];
+    var iso = { level: level, pos: mp > level ? marchLattice(lat.ni, lat.nj, lat.nk, lat.pos, lat.val, level) : empty, neg: mn > level ? marchLattice(lat.ni, lat.nj, lat.nk, lat.pos, neg, level) : empty };
+    iso.R = R; iso.maxPos = mp; iso.maxNeg = mn; iso.fn = fn; return iso;
+  }
+
   // ---------- Хюккель ----------
   function jacobi(A) { // симметричная матрица → { vals, vecs[i] = i-й собственный вектор }
     var n = A.length, a = A.map(function (r) { return r.slice(); }), V = []; for (var i = 0; i < n; i++) { V.push(new Array(n).fill(0)); V[i][i] = 1; }
@@ -212,6 +233,6 @@
   }
 
   var api = { fact: fact, laguerre: laguerre, radial: radial, radialInfo: radialInfo, NAMES: NAMES, legendre: legendre, Ylm: Ylm, compInfo: compInfo, ang: ang,
-    marchLattice: marchLattice, atomicOrbital: atomicOrbital, polarSurface: polarSurface, makeAO: makeAO, cartLattice: cartLattice, isoBoth: isoBoth, jacobi: jacobi, huckel: huckel, fillD: fillD, huckelY: huckelY, levelY: levelY };
+    marchLattice: marchLattice, atomicOrbital: atomicOrbital, polarSurface: polarSurface, makeAO: makeAO, cartLattice: cartLattice, isoBoth: isoBoth, hybridField: hybridField, hybridIso: hybridIso, jacobi: jacobi, huckel: huckel, fillD: fillD, huckelY: huckelY, levelY: levelY };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.OrbMath = api;
 })(typeof window !== 'undefined' ? window : this);

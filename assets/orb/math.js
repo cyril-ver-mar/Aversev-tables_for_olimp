@@ -173,20 +173,12 @@
     2: { s: [-0.3535534, function (q) { return (2 - q) * Math.exp(-q / 2); }], p: [0.2041241, function (q) { return q * Math.exp(-q / 2); }] },
     3: { s: [0.0142560, function (q) { return (27 - 18 * q + 2 * q * q) * Math.exp(-q / 3); }], p: [0.020160, function (q) { return q * (6 - q) * Math.exp(-q / 3); }], d: [0.0090218, function (q) { return q * q * Math.exp(-q / 3); }] }
   };
-  // mode = 'drop' — «учебная капля»: общая радиальная часть без узла e^(−ρ/2) для s, p и d (p и d в нуле равны 0).
-  function hybridField(terms, n, mode) {
-    var A = ang, nt = terms.length, H = HRAD[n === 3 ? 3 : 2], hasD = false, i, drop = mode === 'drop';
+  function hybridField(terms, n) {
+    var A = ang, nt = terms.length, H = HRAD[n === 3 ? 3 : 2], hasD = false, i;
     for (i = 0; i < nt; i++) if (terms[i][1].charAt(0) === 'd') hasD = true;
     if (hasD) H = HRAD[3];
     return function (x, y, z) {
       var r = Math.sqrt(x * x + y * y + z * z), s = 0, i, t, R;
-      if (drop) {
-        var g = Math.exp(-r / 2);
-        if (r < 1e-9) { for (i = 0; i < nt; i++) if (terms[i][1] === 's') s += terms[i][0] * A.s(); return g * s; }
-        var uu = x / r, vv = y / r, ww = z / r;
-        for (i = 0; i < nt; i++) s += terms[i][0] * A[terms[i][1]](uu, vv, ww);
-        return g * s;
-      }
       if (r < 1e-9) { for (i = 0; i < nt; i++) if (terms[i][1] === 's') s += terms[i][0] * H.s[0] * H.s[1](0) * A.s();
         return s; }
       var u = x / r, v = y / r, w = z / r;
@@ -195,8 +187,8 @@
     };
   }
   function hybridIso(terms, opt) {
-    opt = opt || {}; var frac = opt.frac || 0.05, fn = hybridField(terms, opt.n, opt.mode), N = opt.N || 72;
-    var R = opt.R || (opt.mode === 'drop' ? 10 : opt.n === 3 ? 26 : 16), lat = cartLattice([[-R, R], [-R, R], [-R, R]], N, fn), i, mp = 0, mn = 0;
+    opt = opt || {}; var frac = opt.frac || 0.05, fn = hybridField(terms, opt.n), N = opt.N || 72;
+    var R = opt.R || (opt.n === 3 ? 26 : 16), lat = cartLattice([[-R, R], [-R, R], [-R, R]], N, fn), i, mp = 0, mn = 0;
     for (i = 0; i < lat.val.length; i++) { if (lat.val[i] > mp) mp = lat.val[i]; if (-lat.val[i] > mn) mn = -lat.val[i]; }
     var ref = Math.max(mp, mn), level = frac * ref, empty = { positions: new Float32Array(0), indices: new Uint32Array(0) };
     var neg = new Float32Array(lat.val.length); for (i = 0; i < neg.length; i++) neg[i] = -lat.val[i];
@@ -231,6 +223,19 @@
   // возвращает { pos, neg } — большая доля и маленькая задняя доля одной гибридной орбитали с осью dir
   function dropScheme(dir) {
     return { pos: dropLobe(dir, DROP.len, DROP.wid, 1), neg: dropLobe(dir, DROP.backLen, DROP.backWid, -1), ratio: DROP.len / DROP.wid };
+  }
+
+  // поворот меша так, чтобы ось +z перешла в направление dir (поворот Родрига); исходный меш не меняется
+  function orientMesh(mesh, dir) {
+    var l = Math.sqrt(dir[0] * dir[0] + dir[1] * dir[1] + dir[2] * dir[2]), d = [dir[0] / l, dir[1] / l, dir[2] / l];
+    var c = d[2], ax = [-d[1], d[0], 0], sn = Math.sqrt(ax[0] * ax[0] + ax[1] * ax[1]), P = mesh.positions, out = new Float32Array(P.length), i;
+    if (sn < 1e-9) { for (i = 0; i < P.length; i += 3) { out[i] = P[i]; out[i + 1] = c > 0 ? P[i + 1] : -P[i + 1]; out[i + 2] = c > 0 ? P[i + 2] : -P[i + 2]; } return { positions: out, indices: mesh.indices }; }
+    var k = [ax[0] / sn, ax[1] / sn, 0], k1 = 1 - c;
+    for (i = 0; i < P.length; i += 3) {
+      var x = P[i], y = P[i + 1], z = P[i + 2], kx = k[1] * z, ky = -k[0] * z, kz = k[0] * y - k[1] * x, kd = k[0] * x + k[1] * y;
+      out[i] = x * c + kx * sn + k[0] * kd * k1; out[i + 1] = y * c + ky * sn + k[1] * kd * k1; out[i + 2] = z * c + kz * sn;
+    }
+    return { positions: out, indices: mesh.indices };
   }
 
   // ---------- Хюккель ----------
@@ -279,6 +284,6 @@
   }
 
   var api = { fact: fact, laguerre: laguerre, radial: radial, radialInfo: radialInfo, NAMES: NAMES, legendre: legendre, Ylm: Ylm, compInfo: compInfo, ang: ang,
-    marchLattice: marchLattice, atomicOrbital: atomicOrbital, polarSurface: polarSurface, makeAO: makeAO, cartLattice: cartLattice, isoBoth: isoBoth, hybridField: hybridField, hybridIso: hybridIso, dropScheme: dropScheme, jacobi: jacobi, huckel: huckel, fillD: fillD, huckelY: huckelY, levelY: levelY };
+    marchLattice: marchLattice, atomicOrbital: atomicOrbital, polarSurface: polarSurface, makeAO: makeAO, cartLattice: cartLattice, isoBoth: isoBoth, hybridField: hybridField, hybridIso: hybridIso, dropScheme: dropScheme, orientMesh: orientMesh, jacobi: jacobi, huckel: huckel, fillD: fillD, huckelY: huckelY, levelY: levelY };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.OrbMath = api;
 })(typeof window !== 'undefined' ? window : this);

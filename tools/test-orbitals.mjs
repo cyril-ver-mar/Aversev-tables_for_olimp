@@ -135,25 +135,6 @@ eq('d6 высокоспиновый: неспаренных', unp(M.fillD(oh, 6,
   eq('sp: большая доля вдоль +z', c1[2] > 0 && Math.abs(c1[0]) < 0.15 && Math.abs(c1[1]) < 0.15 ? 1 : 0, 1, 0);
 }
 
-// T-25: режим «учебная капля» — общая радиальная часть без узла e^(−ρ/2); режим по умолчанию (без mode) остаётся водородоподобным
-{
-  const S3 = Math.sqrt(3), cen = (g) => { const P = g.positions; let x = 0, y = 0, z = 0, n = P.length / 3; for (let i = 0; i < P.length; i += 3) { x += P[i]; y += P[i + 1]; z += P[i + 2]; } return [x / n, y / n, z / n]; };
-  const fd = M.hybridField([[1, 's']], 2, 'drop');
-  eq('капля: радиальная часть без узла и убывает', fd(0, 0, 0.5) > fd(0, 0, 3) && fd(0, 0, 3) > fd(0, 0, 6) && fd(0, 0, 6) > 0 ? 1 : 0, 1, 0);
-  const sp = M.hybridIso([[Math.SQRT1_2, 's'], [Math.SQRT1_2, 'pz']], { mode: 'drop', frac: 0.12 }), c1 = cen(sp.pos), c2 = cen(sp.neg);
-  eq('капля sp: есть большая (+) и малая (−) доли', (sp.pos.indices.length > 0 ? 1 : 0) + (sp.neg.indices.length > 0 ? 1 : 0), 2, 0);
-  eq('капля sp: большая доля вдоль +z, малая вдоль −z', c1[2] > 0 && c2[2] < 0 && Math.abs(c1[0]) < 0.15 && Math.abs(c2[0]) < 0.15 ? 1 : 0, 1, 0);
-  eq('капля sp: малая доля меньше большой (по площади поверхности)', sp.neg.indices.length < sp.pos.indices.length ? 1 : 0, 1, 0);
-  let zmin = 1e9; for (let i = 2; i < sp.pos.positions.length; i += 3) zmin = Math.min(zmin, sp.pos.positions[i]);
-  eq('капля sp: большая доля начинается у ядра (zmin < 0,2)', zmin < 0.2 ? 1 : 0, 1, 0);
-  const t3 = [[0.5, 's'], [0.5 / S3, 'px'], [0.5 / S3, 'py'], [0.5 / S3, 'pz']];
-  const d3 = M.hybridIso(t3, { mode: 'drop', frac: 0.12 }), k3 = cen(d3.pos), k3n = cen(d3.neg);
-  const nrm = (v) => Math.hypot(...v), dt = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
-  eq('капля sp3: большая доля на оси (1,1,1), малая напротив', dt(k3, [1, 1, 1]) / (nrm(k3) * S3) > 0.98 && dt(k3n, [1, 1, 1]) / (nrm(k3n) * S3) < -0.98 ? 1 : 0, 1, 0);
-  const h3 = M.hybridIso(t3, { n: 2, frac: 0.35 });
-  eq('без mode — водородоподобный режим (другая поверхность)', Math.abs(h3.maxNeg - d3.maxNeg) > 1e-6 ? 1 : 0, 1, 0);
-}
-
 // T-25: «учебная капля» — схематичный меш: вытянутая доля от ядра, длина/ширина ≥ 1,4, малая задняя доля, лепестки sp3 не пересекаются
 {
   const S3 = Math.sqrt(3), dirs = [[1, 1, 1], [1, -1, -1], [-1, 1, -1], [-1, -1, 1]].map((d) => d.map((c) => c / S3));
@@ -166,6 +147,20 @@ eq('d6 высокоспиновый: неспаренных', unp(M.fillD(oh, 6,
   for (let i = 0; i < N.length; i += 3) { const t = N[i] * d[0] + N[i + 1] * d[1] + N[i + 2] * d[2]; nmin = Math.min(nmin, t); nmax = Math.max(nmax, t); }
   eq('схема: задняя доля напротив и меньше большой', nmax <= 1e-5 && nmin < 0 && -nmin < zmax ? 1 : 0, 1, 0);
   eq('схема: полуугол доли sp3 меньше половины угла 109,5° (лепестки не сливаются)', half < Math.acos(-1 / 3) / 2 ? 1 : 0, 1, 0);
+}
+
+// T-26: sp³d берёт форму доли у sp³d² (поворот меша по осям sp³d), переключателя режимов нет
+{
+  const oct = M.hybridIso([[Math.sqrt(1 / 6), 's'], [Math.sqrt(0.5), 'pz'], [1 / Math.sqrt(3), 'dz2']], { n: 3, frac: 0.35, N: 48 });
+  const dirs = [[1, 0, 0], [-0.5, Math.sqrt(3) / 2, 0], [-0.5, -Math.sqrt(3) / 2, 0], [0, 0, 1], [0, 0, -1]];
+  const cen = (g) => { const P = g.positions; let x = 0, y = 0, z = 0, n = P.length / 3; for (let i = 0; i < P.length; i += 3) { x += P[i]; y += P[i + 1]; z += P[i + 2]; } return [x / n, y / n, z / n]; };
+  const c0 = cen(oct.pos), len0 = Math.hypot(...c0), line = { positions: new Float32Array([0, 0, 1, 0, 0, 2]), indices: new Uint32Array([0, 1, 1]) };
+  let okAll = 1;
+  dirs.forEach((d) => { const m = M.orientMesh(line, d).positions, q = M.orientMesh(oct.pos, d), c = cen(q); if (Math.hypot(m[0] - d[0], m[1] - d[1], m[2] - d[2]) > 1e-5 || Math.hypot(m[3] - 2 * d[0], m[4] - 2 * d[1], m[5] - 2 * d[2]) > 1e-5 || Math.abs(Math.hypot(...c) - len0) > 1e-3) okAll = 0; });
+  eq('sp³d: ось +z поворотом переходит в каждую из 5 осей sp³d, форма доли сохраняется', okAll, 1, 0);
+  const cn0 = cen(oct.neg), cn1 = cen(M.orientMesh(oct.neg, dirs[3]));
+  eq('sp³d: малая доля поворачивается вместе с большой (ось z → z)', Math.abs(cn1[2] - cn0[2]) < 1e-4 ? 1 : 0, 1, 0);
+  eq('sp, sp², sp³ — схема: нет режимов в API (hybridIso без mode)', M.hybridIso.length <= 2 ? 1 : 0, 1, 0);
 }
 
 console.log(bad ? 'ОШИБОК: ' + bad : 'всё в порядке'); process.exit(bad ? 1 : 0);

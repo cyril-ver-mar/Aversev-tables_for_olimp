@@ -27,4 +27,23 @@ N = nc.bateman([0.1], 0); ok('Бейтман: t = 0 → N₁ = 1', Math.abs(N[0]
 ok('U-238 — α', nc.category(byA('U', 238)) === 'alpha');
 ok('C-14 — β⁻', nc.category(c14) === 'bm');
 ok('Pb-206 — стабильный', nc.category(byA('Pb', 206)) === 'stable');
+// T-26: повторное нажатие снимает выбор; ветви, сходящиеся в ряд
+{
+  const u8 = byA('U', 238), th = byA('Th', 234), pu = byA('Pu', 242);
+  ok('второе нажатие на выбранный нуклид снимает выбор (nextSel → null)', nc.nextSel(u8, u8) === null);
+  ok('нажатие на другой нуклид меняет выбор', nc.nextSel(u8, th) === th);
+  ok('нажатие без выбора выбирает нуклид', nc.nextSel(null, u8) === u8);
+  const ch = chainOf('U', 238), f = nc.feeders(ch), key = (o) => o.z + '_' + o.n;
+  ok('ветви U-238: члены ряда помечены chain', ch.every(c => f.set[key(c.o)] === 'chain'));
+  ok('ветви U-238: Pu-242 (α → U-238) питает ряд', f.set[key(pu)] === 'feed');
+  ok('ветви U-238: питающих нуклидов > 50', f.count > 50, String(f.count));
+  ok('ветви: каждая стрелка — реальный распад a → b', f.edges.every(e => { const d = nc.daughter(e.a, e.mode); return d && d.z === e.b.z && d.n === e.b.n; }));
+  ok('ветви: каждый питающий нуклид имеет стрелку в ряд или в другой питающий', Object.keys(f.set).filter(k => f.set[k] === 'feed').every(k => f.edges.some(e => key(e.a) === k && f.set[key(e.b)])));
+  const f90 = nc.feeders(chainOf('Sr', 90));
+  ok('ветви Sr-90: Rb-90 (β⁻ → Sr-90) питает ряд', f90.set[key(byA('Rb', 90))] === 'feed');
+  ok('ветви Sr-90: Zr-90 (конец ряда) не питающий', f90.set[key(byA('Zr', 90))] === 'chain');
+  const fc = nc.feeders(chainOf('C', 14));
+  ok('ветви C-14: B-14 (β⁻ → C-14) питает ряд', fc.set[key(byA('B', 14))] === 'feed');
+  ok('основной ряд U-238 не изменился: 15 членов', ch.length === 15, String(ch.length));
+}
 console.log(bad ? 'ПРОВАЛОВ: ' + bad : 'всё в порядке'); process.exit(bad ? 1 : 0);

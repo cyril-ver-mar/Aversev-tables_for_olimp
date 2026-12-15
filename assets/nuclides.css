@@ -27,3 +27,10 @@
 .cother{color:#6b7486;font-size:11.5px}
 .carr{flex-basis:100%;color:#8590a3;font-size:12px;line-height:1;padding-left:22px}
 .cstep .cbadge[style*="c8960a"]{color:#2a2200}
+.brrow{margin:0 0 6px}
+.btn.branch{background:#8a3f06;color:#fff;border:2px solid #8a3f06;min-height:44px;font-size:14px;font-weight:600;cursor:pointer}
+.btn.branch.on{background:#fff;color:#8a3f06}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .btn.branch{background:#ffb870;border-color:#ffb870;color:#0b0f18}:root:not([data-theme="light"]) .btn.branch.on{background:#1a2030;color:#ffb870}}
+:root[data-theme="dark"] .btn.branch{background:#ffb870;border-color:#ffb870;color:#0b0f18}
+:root[data-theme="dark"] .btn.branch.on{background:#1a2030;color:#ffb870}
+.btn.branch:disabled{opacity:.55;cursor:default}

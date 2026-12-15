@@ -133,20 +133,30 @@
   };
   SEC.push({ id: 'hyb', title: 'Гибриды', create: function (ctx, el, group) {
     var HFR = 0.35;
-    function frameH() { return st.mode === 'drop' ? 5.2 : st.t.indexOf('d') >= 0 ? 19 : 8.5; }
-    function fracH() { return st.mode === 'drop' ? 0.12 : HFR; }
-    var st = { t: 'sp3', i: -1, op: 0.8, nuc: 1, mode: 'drop' }, body = new ctx.THREE.Group(); group.add(body);
-    el.innerHTML = '<h2>Гибридные орбитали</h2><div class="seg" id="hmode" role="group" aria-label="Форма гибридных орбиталей"><button type="button" data-v="drop" class="on" aria-pressed="true">Учебная капля</button><button type="button" data-v="hyd" aria-pressed="false">Водородоподобная</button></div><div class="pills" id="htype"></div><div class="row"><label>Показать</label><select id="hi"></select></div><div class="row"><label>Прозрачность</label><input type="range" id="hop" min="25" max="100" value="80"></div><div class="infoBox" id="hinfo"></div>' +
+    function frameH() { return st.t.indexOf('d') >= 0 ? 19 : 5.2; }
+    var st = { t: 'sp3', i: -1, op: 0.8, nuc: 1 }, body = new ctx.THREE.Group(); group.add(body);
+    el.innerHTML = '<h2>Гибридные орбитали</h2><div class="pills" id="htype"></div><div class="row"><label>Показать</label><select id="hi"></select></div><div class="row"><label>Прозрачность</label><input type="range" id="hop" min="25" max="100" value="80"></div><div class="infoBox" id="hinfo"></div>' +
       '<div class="infoBox" id="hform"></div>';
     pills(el, '#htype', Object.keys(HYB).map(function (k) { return [k, HYB[k].name]; }), st.t);
+    var SH = {};
+    // форма доли: sp, sp², sp³ — схематичная капля; sp³d² — изоповерхность ψ (водородоподобные 3s, 3p, 3d); sp³d — форма доли sp³d², повёрнутая по осям sp³d
+    function shapeOf(n) {
+      var O = window.OrbMath, H = HYB[st.t], k = st.t + n;
+      if (SH[k]) return SH[k];
+      if (st.t === 'sp3d') {
+        if (!SH.oct) SH.oct = O.hybridIso(HYB.sp3d2.h[0].terms, { n: 3, frac: HFR });
+        var d = H.dirs[n]; return SH[k] = { pos: O.orientMesh(SH.oct.pos, d), neg: O.orientMesh(SH.oct.neg, d) };
+      }
+      if (st.t === 'sp3d2') return SH[k] = O.hybridIso(H.h[n].terms, { n: 3, frac: HFR });
+      return SH[k] = O.dropScheme(H.dirs[n]);
+    }
     function rebuild() {
       var H = HYB[st.t]; ctx.clear(body); var f0 = H.h[0], mx = 0, i, j; for (i = 0; i < 200; i++) { var a = Math.acos(1 - 2 * (i + 0.5) / 200), b = i * 2.399963; mx = Math.max(mx, Math.abs(f0(Math.sin(a) * Math.cos(b), Math.sin(a) * Math.sin(b), Math.cos(a)))); }
       var L = 2.6, nsh = st.t.indexOf('d') >= 0 ? 3 : 2;
       body.add(ctx.sphere(0.09, 0x444444));
-      H.cache = H.cache || {};
       H.h.forEach(function (f, n) {
         if (st.i >= 0 && st.i !== n) return;
-        var ck = st.mode + n, iso = H.cache[ck] || (H.cache[ck] = st.mode === 'drop' ? window.OrbMath.dropScheme(H.dirs[n]) : window.OrbMath.hybridIso(f.terms, { n: nsh, frac: fracH() }));
+        var iso = shapeOf(n);
         // порядок отрисовки задаётся при создании (renderOrder), поэтому при вращении ничего не «прыгает»
         if (iso.pos.indices.length) body.add(ctx.mesh(iso.pos, RED, { opacity: st.op }));
         if (iso.neg.indices.length) body.add(ctx.mesh(iso.neg, BLUE, { opacity: st.op }));
@@ -161,16 +171,16 @@
       var sPct = ctx.val('hyb.' + st.t + '.s'), pPct = ctx.val('hyb.' + st.t + '.p'), dPct = ctx.val('hyb.' + st.t + '.d');
       $(el, '#hinfo').innerHTML = '<b>' + H.name + '</b> — ' + H.geom + '. Орбиталей: ' + H.h.length + '. Состав (в среднем на одну орбиталь): s ' + fmt(sPct, 1) + ' %, p ' + fmt(pPct, 1) + ' %' + (dPct ? ', d ' + fmt(dPct, 1) + ' %' : '') + '.<br>Углы: ' + H.pairs.map(function (p) { return fmt(ctx.val('hyb.' + p[2]), 1) + '°'; }).join(' и ') + '.' + (H.note ? '<br>' + H.note : '');
       var o = '<option value="-1">все ' + H.h.length + '</option>'; H.h.forEach(function (f, n) { o += '<option value="' + n + '"' + (n === st.i ? ' selected' : '') + '>№ ' + (n + 1) + '</option>'; }); $(el, '#hi').innerHTML = o;
-      $(el, '#hform').innerHTML = '<span class="sw" style="background:#e0453a"></span>большая доля — «+», <span class="sw" style="background:#2f6fde"></span>малая — «−». ' + (st.mode === 'drop'
-        ? 'Учебная капля — схема: геометрическая поверхность вращения, а не изоповерхность ψ. Острый конец в ядре, вытянутая большая доля вдоль оси гибрида (длина к ширине ≈ 1,8) и маленькая задняя доля противоположного знака.'
-        : 'Водородоподобная: изоповерхность ψ = Σ c·R(r)·Y на уровне 35 % от максимума |ψ|; R(r) — настоящие радиальные функции: 2s и 2p для sp, sp², sp³; 3s, 3p и 3d для sp³d и sp³d². У 2s и 3s есть радиальные узлы, поэтому доли шире и отходят от ядра, а у типов с d появляются дополнительные оболочки. Знак 2s выбран так, чтобы её внешняя часть совпадала по знаку с p-долей вдоль оси гибрида.') + ' Цифры на дугах — углы между осями гибридных орбиталей.';
+      $(el, '#hform').innerHTML = '<span class="sw" style="background:#e0453a"></span>большая доля — «+», <span class="sw" style="background:#2f6fde"></span>малая — «−». ' + (
+        st.t === 'sp3d2' ? 'Форма — изоповерхность ψ = Σ c·R(r)·Y на уровне 35 % от максимума |ψ| с водородоподобными радиальными функциями 3s, 3p и 3d (одна оболочка n = 3). Из-за радиальных узлов 3s и 3p у доли появляются дополнительные оболочки.'
+        : st.t === 'sp3d' ? 'Форма доли взята у sp³d² (изоповерхность ψ на уровне 35 % от максимума |ψ|, водородоподобные 3s, 3p и 3d), потому что там она получается нагляднее; доля повёрнута вдоль пяти осей sp³d. Это схема формы, а не отдельный расчёт sp³d.'
+        : 'Форма — схема («учебная капля»): геометрическая поверхность вращения, а не изоповерхность ψ. Острый конец в ядре, вытянутая большая доля вдоль оси гибрида (длина к ширине ≈ 1,8) и маленькая задняя доля противоположного знака.') + ' Цифры на дугах — углы между осями гибридных орбиталей.';
       ctx.render();
     }
     function norm(d) { var l = S(d[0] * d[0] + d[1] * d[1] + d[2] * d[2]); return [d[0] / l, d[1] / l, d[2] / l]; }
     function dot(a, b) { return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]; }
     function cross(a, b) { return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]; }
     $(el, '#htype').onclick = function (e) { var b = e.target.closest('button'); if (!b) return; st.t = b.dataset.v; st.i = -1; setPill(this, st.t); rebuild(); ctx.frame(frameH()); };
-    $(el, '#hmode').onclick = function (e) { var b = e.target.closest('button'); if (!b || b.dataset.v === st.mode) return; st.mode = b.dataset.v; Array.prototype.forEach.call(this.querySelectorAll('button'), function (x) { var on = x.dataset.v === st.mode; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on ? 'true' : 'false'); }); rebuild(); ctx.frame(frameH()); };
     $(el, '#hi').onchange = function () { st.i = +this.value; rebuild(); };
     $(el, '#hop').oninput = function () { st.op = this.value / 100; rebuild(); };
     return { enter: function () { if (!body.children.length) rebuild(); ctx.frame(frameH()); } };
@@ -190,7 +200,7 @@
   function greek(s) { return s.replace('sigma', 'σ').replace('pistar', 'π*').replace('pi', 'π').replace('star', '*'); }
   var TYPE_RU = { b: 'связывающая', a: 'разрыхляющая', n: 'почти несвязывающая' };
   SEC.push({ id: 'mo', title: 'МО', create: function (ctx, el, group) {
-    var M = ctx.M, V = ctx.val, st = { mol: 'N2', mix: true, sel: null }, body = new ctx.THREE.Group(), token = 0, model = null, firstFrame = true; group.add(body);
+    var M = ctx.M, V = ctx.val, st = { mol: 'N2', mix: true, sel: null }, body = new ctx.THREE.Group(), token = 0, model = null, firstFrame = true; group.add(body); group.rotation.y = Math.PI / 2; // ось молекулы (z) по умолчанию горизонтальна
     el.innerHTML = '<h2>МО двухатомных молекул (ЛКАО)</h2><div class="pills" id="mmol"></div>' +
       '<div class="row" id="mmixrow"><label>s–p смешивание</label><button type="button" id="mmix" class="on">вкл</button></div>' +
       '<canvas class="diag" id="mdiag"></canvas><div class="infoBox" id="minfo"></div>' +
@@ -269,11 +279,13 @@
         ctx.clear(body); if (iso.pos.indices.length) body.add(ctx.mesh(iso.pos, RED, { opacity: 0.85 })); if (iso.neg.indices.length) body.add(ctx.mesh(iso.neg, BLUE, { opacity: 0.85 }));
         model.atoms.forEach(function (a, i) { body.add(ctx.sphere(0.28, 0x555555, pos[i])); body.add(ctx.sprite(a, 0.9, '#111', [pos[i][0] + 0.9, pos[i][1], pos[i][2] + 0.5])); });
         body.add(ctx.cyl(pos[0], pos[1], 0.07, 0x555555)); ctx.setClip(false);
-        if (firstFrame || my) { if (firstFrame) { ctx.frame(Math.sqrt(ex * ex + (ex + model.d / 2) * (ex + model.d / 2)) * 0.75); firstFrame = false; } }
+        if (firstFrame || my) { if (firstFrame) { horiz(); ctx.frame(Math.sqrt(ex * ex + (ex + model.d / 2) * (ex + model.d / 2)) * 0.75); firstFrame = false; } }
         ctx.status(lv.label + ': ' + Math.round(performance.now() - t0) + ' мс, ' + Math.round((iso.pos.indices.length + iso.neg.indices.length) / 3000) + ' тыс. треугольников'); ctx.render(); lastFrame = Math.sqrt(ex * ex + (ex + model.d / 2) * (ex + model.d / 2)) * 0.75;
       });
     }
     var lastFrame = 8;
+    // камера смотрит спереди (чуть сверху): ось молекулы на экране строго горизонтальна
+    function horiz() { var c = ctx.camera, l = c.position.length(); c.position.set(0, 0.3, 1).normalize().multiplyScalar(l); ctx.controls.update(); }
     function setMol(m) {
       st.mol = m; st.mix = ['Li2', 'Be2', 'B2', 'C2', 'N2'].indexOf(m) >= 0; st.sel = null; model = buildModel(); firstFrame = true;
       var two = /^(Li|Be|B|C|N|O|F)2$/.test(m); $(el, '#mmixrow').style.display = two ? '' : 'none'; $(el, '#mmix').textContent = st.mix ? 'вкл' : 'выкл'; $(el, '#mmix').classList.toggle('on', st.mix);
@@ -281,7 +293,7 @@
     }
     $(el, '#mmol').onclick = function (e) { var b = e.target.closest('button'); if (b) { setPill(this, b.dataset.v); setMol(b.dataset.v); } };
     $(el, '#mmix').onclick = function () { st.mix = !st.mix; this.textContent = st.mix ? 'вкл' : 'выкл'; this.classList.toggle('on', st.mix); model = buildModel(); drawDiag(); info(); rebuild3D(); };
-    return { enter: function (refit) { if (!model) setMol(st.mol); else { drawDiag(); ctx.frame(lastFrame); } } };
+    return { enter: function (refit) { if (!model) setMol(st.mol); else { drawDiag(); if (refit === true) horiz(); ctx.frame(lastFrame); } } };
   } });
 
   // =====================================================================

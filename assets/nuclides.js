@@ -5,7 +5,7 @@
   var YEAR = 31557600;
   function key(z, n) { return z + '_' + n; }
   function setData(d) {
-    META = d._source || null; NU = []; BY = {};
+    META = d._source || null; NU = []; BY = {}; REV = null;
     d.nuclides.forEach(function (a) {
       var o = { z: a[0], n: a[1], sym: a[2], sec: a[3], stable: !!a[4], hlText: a[5], hlUnit: a[6], decays: a[7] || [], qa: a[8], qbm: a[9], qec: a[10] };
       o.a = o.z + o.n; NU.push(o); BY[key(o.z, o.n)] = o;
@@ -68,7 +68,39 @@
     }
     return res;
   }
-  var core = { setData: setData, list: function () { return NU; }, get: get, category: category, daughter: daughter, chain: chain, bateman: bateman, meta: function () { return META; }, YEAR: YEAR };
+  // повторное нажатие на уже выбранный нуклид снимает выбор
+  function nextSel(sel, o) { return sel && o && sel.z === o.z && sel.n === o.n ? null : o; }
+  // обратный индекс распадов: для каждого нуклида — кто в него распадается (любой вид распада с известным дочерним ядром)
+  var REV = null;
+  function revIndex() {
+    if (REV) return REV;
+    REV = {};
+    NU.forEach(function (o) {
+      if (o.stable || o.z === 0) return;
+      o.decays.forEach(function (d) {
+        if (d[1] != null && d[1] <= 0) return;
+        var dd = daughter(o, d[0]); if (!dd) return;
+        var t = get(dd.z, dd.n); if (!t || t === o) return;
+        (REV[key(t.z, t.n)] = REV[key(t.z, t.n)] || []).push({ o: o, mode: d[0], br: d[1] });
+      });
+    });
+    return REV;
+  }
+  // все ветви, сходящиеся в ряд (цепочку list): нуклиды, чья цепочка распада по любому виду распада попадает в ряд, и стрелки между ними
+  function feeders(list) {
+    var R = revIndex(), set = {}, queue = [], edges = [], feed = 0;
+    list.forEach(function (c) { if (!c.o.missing) { set[key(c.o.z, c.o.n)] = 'chain'; queue.push(c.o); } });
+    while (queue.length) {
+      var t = queue.shift(), src = R[key(t.z, t.n)] || [];
+      src.forEach(function (e) {
+        edges.push({ a: e.o, b: t, mode: e.mode, br: e.br });
+        var k = key(e.o.z, e.o.n);
+        if (!set[k]) { set[k] = 'feed'; feed++; queue.push(e.o); }
+      });
+    }
+    return { set: set, edges: edges, count: feed };
+  }
+  var core = { setData: setData, nextSel: nextSel, feeders: feeders, list: function () { return NU; }, get: get, category: category, daughter: daughter, chain: chain, bateman: bateman, meta: function () { return META; }, YEAR: YEAR };
   if (typeof module !== 'undefined' && module.exports) { module.exports = core; return; }
   root.OlNuc = core;
   if (typeof document === 'undefined') return;
@@ -148,7 +180,7 @@
   // ---------- карта ----------
   var cv, ctx, W = 0, H = 0, dpr = 1;
   var view = { x0: 0, y0: 0, s: 8 }; // x0,y0 — координаты левого нижнего угла в единицах (N,Z); s — пикселей на единицу
-  var colorMode = 'decay', sel = null, chainList = [], showChain = true, maxN = 180, maxZ = 120;
+  var colorMode = 'decay', sel = null, chainList = [], showChain = true, branchOn = false, BR = null, seriesShown = false, maxN = 180, maxZ = 120;
   var SYM = {};
   function symTable() { NU.forEach(function (o) { if (o.z > 0 && o.sym && !SYM[o.z]) SYM[o.z] = o.sym; }); }
   function px(n) { return (n - view.x0) * view.s; }
@@ -166,13 +198,30 @@
     return 'rgb(' + c.join(',') + ')';
   }
   function color(o) { return colorMode === 'decay' ? CAT[category(o)][1] : halfColor(o); }
+  function chainEdges() { var e = []; for (var q = 0; q < chainList.length - 1; q++) e.push({ a: chainList[q].o, b: chainList[q + 1].o, mode: chainList[q].mode }); return e; }
+  // три прохода: тёмная кайма, светлая кайма, цветная стрелка — читается на ячейке любого цвета
+  function drawArrows(E, s, lw) {
+    [[ '#0b0f18', Math.min(3.4, s * 0.3 + 1) ], [ '#ffffff', Math.min(1.8, s * 0.15 + 0.6) ], [ null, 0 ]].forEach(function (pass) {
+      E.forEach(function (ed) {
+        var a = ed.a, b = ed.b, acol = pass[0] || arrowColor(ed.mode);
+        var ax = px(a.n) + s / 2, ay = py(a.z) - s / 2, bx = px(b.n) + s / 2, by = py(b.z) - s / 2;
+        if ((ax < -20 && bx < -20) || (ax > W + 20 && bx > W + 20) || (ay < -20 && by < -20) || (ay > H + 20 && by > H + 20)) return;
+        var ang = Math.atan2(by - ay, bx - ax), hl = Math.max(6, Math.min(10, s * 0.7)) + (pass[0] ? pass[1] * 0.6 : 0), w = lw + pass[1];
+        ctx.strokeStyle = acol; ctx.fillStyle = acol; ctx.lineWidth = w;
+        ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx - Math.cos(ang) * hl * 0.5, by - Math.sin(ang) * hl * 0.5); ctx.stroke();
+        ctx.lineWidth = pass[0] ? pass[1] : 0.01;
+        ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(bx - hl * Math.cos(ang - 0.4), by - hl * Math.sin(ang - 0.4)); ctx.lineTo(bx - hl * Math.cos(ang + 0.4), by - hl * Math.sin(ang + 0.4)); ctx.closePath(); ctx.fill(); if (pass[0]) ctx.stroke();
+      });
+    });
+  }
   function draw() {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H);
     var s = view.s, x, y;
     var n1 = Math.max(0, Math.floor(view.x0)), n2 = Math.min(maxN, Math.ceil(nAt(W)) + 1), z1 = Math.max(0, Math.floor(view.y0)), z2 = Math.min(maxZ, Math.ceil(zAt(0)) + 1);
     var i, o;
     var dimOn = showChain && chainList.length > 1, inChain = {};
-    if (dimOn) chainList.forEach(function (c) { inChain[key(c.o.z, c.o.n)] = 1; });
+    var brOn = dimOn && branchOn && BR;
+    if (dimOn) { if (brOn) inChain = BR.set; else chainList.forEach(function (c) { inChain[key(c.o.z, c.o.n)] = 1; }); }
     for (i = 0; i < NU.length; i++) {
       o = NU[i]; if (o.z === 0) continue; // нейтрон
       if (o.n < n1 - 1 || o.n > n2 || o.z < z1 - 1 || o.z > z2) continue;
@@ -186,18 +235,12 @@
       var lw = Math.max(1.6, s * 0.14), hl0 = 0;
       ctx.lineJoin = 'round'; ctx.lineCap = 'round';
       if (s > 4) { ctx.strokeStyle = '#0b0f18'; ctx.lineWidth = 1.2; chainList.forEach(function (c) { if (!c.o.missing) ctx.strokeRect(px(c.o.n) + 0.6, py(c.o.z) - s + 0.6, s - 1.7, s - 1.7); }); }
-      // три прохода: тёмная кайма, светлая кайма, цветная стрелка — читается на ячейке любого цвета
-      [[ '#0b0f18', Math.min(3.4, s * 0.3 + 1) ], [ '#ffffff', Math.min(1.8, s * 0.15 + 0.6) ], [ null, 0 ]].forEach(function (pass) {
-        for (var q = 0; q < chainList.length - 1; q++) {
-          var a = chainList[q].o, b = chainList[q + 1].o, acol = pass[0] || arrowColor(chainList[q].mode);
-          var ax = px(a.n) + s / 2, ay = py(a.z) - s / 2, bx = px(b.n) + s / 2, by = py(b.z) - s / 2;
-          var ang = Math.atan2(by - ay, bx - ax), hl = Math.max(6, Math.min(10, s * 0.7)) + (pass[0] ? pass[1] * 0.6 : 0), w = lw + pass[1];
-          ctx.strokeStyle = acol; ctx.fillStyle = acol; ctx.lineWidth = w;
-          ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx - Math.cos(ang) * hl * 0.5, by - Math.sin(ang) * hl * 0.5); ctx.stroke();
-          ctx.lineWidth = pass[0] ? pass[1] : 0.01;
-          ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(bx - hl * Math.cos(ang - 0.4), by - hl * Math.sin(ang - 0.4)); ctx.lineTo(bx - hl * Math.cos(ang + 0.4), by - hl * Math.sin(ang + 0.4)); ctx.closePath(); ctx.fill(); if (pass[0]) ctx.stroke();
-        }
-      });
+      // ветви, сходящиеся в ряд: тонкие стрелки под основной цепочкой, ячейки питающих нуклидов — в коричневой рамке
+      if (brOn) {
+        if (s > 4) { ctx.strokeStyle = '#7a3300'; ctx.lineWidth = 1.2; Object.keys(BR.set).forEach(function (k) { if (BR.set[k] !== 'feed') return; var f = BY[k]; ctx.strokeRect(px(f.n) + 0.6, py(f.z) - s + 0.6, s - 1.7, s - 1.7); }); }
+        drawArrows(BR.edges, s, Math.max(1.1, s * 0.09));
+      }
+      drawArrows(chainEdges(), s, lw);
       // подписи членов цепочки (с белой каймой), чтобы без нажатия было видно, кто есть кто
       ctx.font = '600 11px system-ui,sans-serif'; ctx.textBaseline = 'middle'; ctx.lineWidth = 3; ctx.strokeStyle = '#fff'; ctx.fillStyle = '#0b0f18'; ctx.lineJoin = 'round';
       var lastPt = [];
@@ -252,6 +295,7 @@
     if (colorMode === 'decay') Object.keys(CAT).forEach(function (k) { if (k === 'other' || k === 'unknown') return; h += '<span class="chip"><i style="background:' + CAT[k][1] + '"></i>' + CAT[k][0] + '</span>'; });
     else h = '<span class="chip"><i style="background:#2b2b2b"></i>стабильный</span><span class="chip"><i style="background:rgb(68,1,84)"></i>короткоживущий</span><span class="chip"><i style="background:rgb(33,145,140)"></i>средний</span><span class="chip"><i style="background:rgb(253,231,37)"></i>долгоживущий</span><span class="hint">цвет по lg t½ (от ~10⁻⁹ с до ~10¹⁵ с)</span>';
     if (showChain && chainList.length > 1) h += '<span class="chip arrleg"><b>стрелки:</b></span>' + [['alpha', 'α'], ['bm', 'β⁻'], ['bp', 'β⁺ / ЭЗ'], ['it', 'изомерный переход'], ['sf', 'спонтанное деление'], ['pn', 'p / n']].map(function (q) { return '<span class="chip"><i class="arr" style="background:' + ARROW[q[0]] + '"></i>' + q[1] + '</span>'; }).join('');
+    if (showChain && chainList.length > 1 && branchOn && BR) h += '<span class="chip"><i style="background:#fff;border:2px solid #7a3300"></i>питающие нуклиды: ' + BR.count + '</span>';
     $('legend').innerHTML = h;
   }
   // ---------- сведения о нуклиде ----------
@@ -323,8 +367,22 @@
     batChart = new Chart($('chartBat'), { type: 'line', data: { datasets: chainList.map(function (c, j) { return { label: nucName(c.o), data: pts[j], borderColor: cols[j % cols.length], borderWidth: 2, pointRadius: 0 }; }) },
       options: { responsive: true, maintainAspectRatio: false, animation: false, parsing: false, scales: { x: { type: 'logarithmic', title: { display: true, text: 'время, с' } }, y: { type: 'logarithmic', min: 1e-6, title: { display: true, text: 'активность λN (отн. λ₁N₁(0))' } } }, plugins: { legend: { labels: { boxWidth: 14 } } } } });
   }
+  var INFO0 = '', CHAIN0 = '';
+  function branchRefresh() {
+    BR = branchOn && chainList.length > 1 ? feeders(chainList) : null;
+    var b = $('btnBranch'); if (!b) return;
+    b.setAttribute('aria-pressed', branchOn ? 'true' : 'false');
+    b.textContent = branchOn ? 'Скрыть ветви' + (BR ? ' (питают ряд: ' + BR.count + ')' : '') : 'Показать все ветви, питающие ряд';
+    b.classList.toggle('on', branchOn); b.disabled = chainList.length < 2;
+  }
+  function deselect() {
+    sel = null; chainList = []; branchOn = false; BR = null;
+    branchRefresh();
+    $('info').innerHTML = INFO0; $('chainBox').innerHTML = CHAIN0; $('batSec').hidden = true;
+    legend(); draw();
+  }
   function select(o, center) {
-    sel = o; chainList = chain(o.z, o.n);
+    sel = o; chainList = chain(o.z, o.n); branchRefresh(); $('brRow').hidden = !seriesShown;
     if (center) { view.x0 = o.n - W / view.s / 2; view.y0 = o.z - H / view.s / 2; }
     showInfo(o); showChainInfo(); legend(); draw();
   }
@@ -339,11 +397,12 @@
   }
   var SERIES = [['U-238', 'ряд урана-238'], ['U-235', 'ряд урана-235'], ['Th-232', 'ряд тория-232'], ['Np-237', 'ряд нептуния-237'], ['Sr-90', 'Sr-90 → Zr-90'], ['C-14', 'C-14 → N-14']];
   function init(data) {
-    setData(data); symTable();
+    setData(data); symTable(); INFO0 = $('info').innerHTML; CHAIN0 = $('chainBox').innerHTML;
     cv = $('cv'); ctx = cv.getContext('2d');
     resize(); fitAll();
     $('series').innerHTML = SERIES.map(function (s) { return '<button type="button" class="btn" data-s="' + s[0] + '">' + s[1] + '</button>'; }).join('');
-    $('series').onclick = function (e) { var b = e.target.closest('button'); if (!b) return; var o = findByName(b.getAttribute('data-s')); if (o) { if (view.s < 6) view.s = 6; select(o, true); } };
+    $('series').onclick = function (e) { var b = e.target.closest('button'); if (!b) return; var o = findByName(b.getAttribute('data-s')); if (o) { if (view.s < 6) view.s = 6; seriesShown = true; branchOn = false; select(o, true); } };
+    $('btnBranch').onclick = function () { branchOn = !branchOn; branchRefresh(); legend(); draw(); };
     $('colorMode').onchange = function () { colorMode = this.value; legend(); draw(); };
     $('showChain').onchange = function () { showChain = this.checked; legend(); draw(); };
     $('btnFind').onclick = function () { var o = findByName($('find').value); if (o) { if (view.s < 8) view.s = 8; select(o, true); $('findMsg').textContent = ''; } else $('findMsg').textContent = 'Не найдено. Пример: U-238 или 238U.'; };
@@ -379,7 +438,7 @@
         // ближайший нуклид среди соседних клеток
         var best = null, bd = 1e9;
         for (var dz = -1; dz <= 1; dz++) for (var dn = -1; dn <= 1; dn++) { var o = get(z + dz, n + dn); if (!o || o.z === 0) continue; var cx = px(o.n) + view.s / 2, cy = py(o.z) - view.s / 2, d = Math.hypot(cx - p.x, cy - p.y); if (d < bd) { bd = d; best = o; } }
-        if (best && bd <= Math.max(view.s, 14)) select(best, false);
+        if (best && bd <= Math.max(view.s, 14)) { if (nextSel(sel, best) === null) deselect(); else select(best, false); }
       }
       last = null;
     }

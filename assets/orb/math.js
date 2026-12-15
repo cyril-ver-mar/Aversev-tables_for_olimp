@@ -166,22 +166,31 @@
     return { level: level, pos: marchLattice(lat.ni, lat.nj, lat.nk, lat.pos, lat.val, level), neg: marchLattice(lat.ni, lat.nj, lat.nk, lat.pos, neg, level) };
   }
 
-  // ---------- гибридные орбитали: изоповерхность ψ = g(r)·f(θ,φ) ----------
-  // f — линейная комбинация угловых частей s, p (и d); g(r) = exp(−r/a) — одна общая радиальная часть без узлов (упрощение: настоящие 2s и 2p имеют разные R(r)).
+  // ---------- гибридные орбитали: изоповерхность ψ = Σ c·R_nl(r)·Y(θ,φ) ----------
+  // Водородоподобные радиальные функции (ρ = Zr/a0), с нормировкой: для sp, sp², sp³ — 2s и 2p; для sp³d и sp³d² — 3s, 3p и 3d (одна оболочка n = 3).
   // Большая доля (ψ > 0) и малая противоположная (ψ < 0) строятся на ОДНОМ абсолютном уровне frac·ψmax, поэтому малая доля действительно меньше.
-  function hybridField(terms, a0) {
-    var ex = 1 / (a0 || 1), A = ang, nt = terms.length;
+  var HRAD = {
+    2: { s: [-0.3535534, function (q) { return (2 - q) * Math.exp(-q / 2); }], p: [0.2041241, function (q) { return q * Math.exp(-q / 2); }] },
+    3: { s: [0.0142560, function (q) { return (27 - 18 * q + 2 * q * q) * Math.exp(-q / 3); }], p: [0.020160, function (q) { return q * (6 - q) * Math.exp(-q / 3); }], d: [0.0090218, function (q) { return q * q * Math.exp(-q / 3); }] }
+  };
+  function hybridField(terms, n) {
+    var A = ang, nt = terms.length, H = HRAD[n === 3 ? 3 : 2], hasD = false, i;
+    for (i = 0; i < nt; i++) if (terms[i][1].charAt(0) === 'd') hasD = true;
+    if (hasD) H = HRAD[3];
     return function (x, y, z) {
-      var r = Math.sqrt(x * x + y * y + z * z); if (r < 1e-9) return 0;
-      var u = x / r, v = y / r, w = z / r, f = 0, i; for (i = 0; i < nt; i++) f += terms[i][0] * A[terms[i][1]](u, v, w);
-      return Math.exp(-ex * r) * f;
+      var r = Math.sqrt(x * x + y * y + z * z), s = 0, i, t, R;
+      if (r < 1e-9) { for (i = 0; i < nt; i++) if (terms[i][1] === 's') s += terms[i][0] * H.s[0] * H.s[1](0) * A.s();
+        return s; }
+      var u = x / r, v = y / r, w = z / r;
+      for (i = 0; i < nt; i++) { t = terms[i][1]; R = H[t.charAt(0) === 's' ? 's' : t.charAt(0) === 'p' ? 'p' : 'd']; s += terms[i][0] * R[0] * R[1](r) * A[t](u, v, w); }
+      return s;
     };
   }
   function hybridIso(terms, opt) {
-    opt = opt || {}; var a0 = opt.a || 0.95, frac = opt.frac || 0.12, fn = hybridField(terms, a0), N = opt.N || 60;
-    var R = a0 * Math.log(1 / (frac * 0.35)), lat = cartLattice([[-R, R], [-R, R], [-R, R]], N, fn), i, mp = 0, mn = 0;
+    opt = opt || {}; var frac = opt.frac || 0.05, fn = hybridField(terms, opt.n), N = opt.N || 72;
+    var R = opt.R || (opt.n === 3 ? 26 : 16), lat = cartLattice([[-R, R], [-R, R], [-R, R]], N, fn), i, mp = 0, mn = 0;
     for (i = 0; i < lat.val.length; i++) { if (lat.val[i] > mp) mp = lat.val[i]; if (-lat.val[i] > mn) mn = -lat.val[i]; }
-    var ref = Math.max(mp, mn) , level = frac * ref, empty = { positions: new Float32Array(0), indices: new Uint32Array(0) };
+    var ref = Math.max(mp, mn), level = frac * ref, empty = { positions: new Float32Array(0), indices: new Uint32Array(0) };
     var neg = new Float32Array(lat.val.length); for (i = 0; i < neg.length; i++) neg[i] = -lat.val[i];
     var iso = { level: level, pos: mp > level ? marchLattice(lat.ni, lat.nj, lat.nk, lat.pos, lat.val, level) : empty, neg: mn > level ? marchLattice(lat.ni, lat.nj, lat.nk, lat.pos, neg, level) : empty };
     iso.R = R; iso.maxPos = mp; iso.maxNeg = mn; iso.fn = fn; return iso;

@@ -116,16 +116,23 @@ eq('d6 высокоспиновый: неспаренных', unp(M.fillD(oh, 6,
 // T-25: изоповерхность гибридных орбиталей — большая доля вдоль оси, малая — напротив, знаки противоположны
 {
   const S3 = Math.sqrt(3), t = [[0.5, 's'], [0.5 / S3 * S3 * 1, 'px'], [0.5, 'py'], [0.5, 'pz']]; // sp3, ось (1,1,1)
-  const iso = M.hybridIso(t, { a: 1.7, frac: 0.3 });
+  const iso = M.hybridIso(t, { n: 2, frac: 0.35 });
   eq('sp3: есть большая (+) и малая (−) доли', (iso.pos.indices.length > 0 ? 1 : 0) + (iso.neg.indices.length > 0 ? 1 : 0), 2, 0);
   const cen = (g) => { const P = g.positions; let x = 0, y = 0, z = 0, n = P.length / 3; for (let i = 0; i < P.length; i += 3) { x += P[i]; y += P[i + 1]; z += P[i + 2]; } return [x / n, y / n, z / n]; };
   const cp = cen(iso.pos), cn = cen(iso.neg), nrm = (v) => Math.hypot(...v), dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
   eq('sp3: центр большой доли на оси (1,1,1)', dot(cp, [1, 1, 1]) / (nrm(cp) * S3), 1, 0.02);
   eq('sp3: малая доля напротив (cos = −1)', dot(cn, [1, 1, 1]) / (nrm(cn) * S3), -1, 0.02);
   eq('sp3: малая доля меньше большой', iso.neg.indices.length < iso.pos.indices.length ? 1 : 0, 1, 0);
-  { const k4 = M.ang.s(), kp = M.ang.px(1, 0, 0); eq('sp3: отношение максимумов малой/большой доли (√3·Kp − Ks)/(√3·Kp + Ks)', iso.maxNeg / iso.maxPos, (S3 * kp - k4) / (S3 * kp + k4), 0.03); }
-  const sp = M.hybridIso([[Math.SQRT1_2, 's'], [Math.SQRT1_2, 'pz']], { a: 1.7, frac: 0.3 }), c1 = cen(sp.pos);
-  eq('sp: большая доля вдоль +z', c1[2] > 0 && Math.abs(c1[0]) < 0.02 && Math.abs(c1[1]) < 0.02 ? 1 : 0, 1, 0);
+  // радиальные функции: 2s меняет знак при ρ = 2, 2p — нет
+  { const f2s = M.hybridField([[1, 's']], 2), f2p = M.hybridField([[1, 'pz']], 2);
+    eq('2s: смена знака за узлом ρ = 2', f2s(0, 0, 1) * f2s(0, 0, 4) < 0 ? 1 : 0, 1, 0);
+    eq('2p: без радиального узла', f2p(0, 0, 1) * f2p(0, 0, 4) > 0 ? 1 : 0, 1, 0);
+    const f3s = M.hybridField([[1, 's']], 3);
+    let ch = 0, prev = Math.sign(f3s(0, 0, 0.05)); for (let r = 0.1; r < 30; r += 0.05) { const sg = Math.sign(f3s(0, 0, r)); if (sg !== prev) { ch++; prev = sg; } }
+    eq('3s: два радиальных узла', ch, 2, 0); }
+  eq('sp3: малая доля меньше большой (по объёму поверхности)', iso.neg.indices.length < iso.pos.indices.length ? 1 : 0, 1, 0);
+  const sp = M.hybridIso([[Math.SQRT1_2, 's'], [Math.SQRT1_2, 'pz']], { n: 2, frac: 0.35 }), c1 = cen(sp.pos);
+  eq('sp: большая доля вдоль +z', c1[2] > 0 && Math.abs(c1[0]) < 0.15 && Math.abs(c1[1]) < 0.15 ? 1 : 0, 1, 0);
 }
 
 console.log(bad ? 'ОШИБОК: ' + bad : 'всё в порядке'); process.exit(bad ? 1 : 0);

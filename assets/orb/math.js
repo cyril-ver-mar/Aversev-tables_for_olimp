@@ -173,12 +173,20 @@
     2: { s: [-0.3535534, function (q) { return (2 - q) * Math.exp(-q / 2); }], p: [0.2041241, function (q) { return q * Math.exp(-q / 2); }] },
     3: { s: [0.0142560, function (q) { return (27 - 18 * q + 2 * q * q) * Math.exp(-q / 3); }], p: [0.020160, function (q) { return q * (6 - q) * Math.exp(-q / 3); }], d: [0.0090218, function (q) { return q * q * Math.exp(-q / 3); }] }
   };
-  function hybridField(terms, n) {
-    var A = ang, nt = terms.length, H = HRAD[n === 3 ? 3 : 2], hasD = false, i;
+  // mode = 'drop' — «учебная капля»: общая радиальная часть без узла e^(−ρ/2) для s, p и d (p и d в нуле равны 0).
+  function hybridField(terms, n, mode) {
+    var A = ang, nt = terms.length, H = HRAD[n === 3 ? 3 : 2], hasD = false, i, drop = mode === 'drop';
     for (i = 0; i < nt; i++) if (terms[i][1].charAt(0) === 'd') hasD = true;
     if (hasD) H = HRAD[3];
     return function (x, y, z) {
       var r = Math.sqrt(x * x + y * y + z * z), s = 0, i, t, R;
+      if (drop) {
+        var g = Math.exp(-r / 2);
+        if (r < 1e-9) { for (i = 0; i < nt; i++) if (terms[i][1] === 's') s += terms[i][0] * A.s(); return g * s; }
+        var uu = x / r, vv = y / r, ww = z / r;
+        for (i = 0; i < nt; i++) s += terms[i][0] * A[terms[i][1]](uu, vv, ww);
+        return g * s;
+      }
       if (r < 1e-9) { for (i = 0; i < nt; i++) if (terms[i][1] === 's') s += terms[i][0] * H.s[0] * H.s[1](0) * A.s();
         return s; }
       var u = x / r, v = y / r, w = z / r;
@@ -187,8 +195,8 @@
     };
   }
   function hybridIso(terms, opt) {
-    opt = opt || {}; var frac = opt.frac || 0.05, fn = hybridField(terms, opt.n), N = opt.N || 72;
-    var R = opt.R || (opt.n === 3 ? 26 : 16), lat = cartLattice([[-R, R], [-R, R], [-R, R]], N, fn), i, mp = 0, mn = 0;
+    opt = opt || {}; var frac = opt.frac || 0.05, fn = hybridField(terms, opt.n, opt.mode), N = opt.N || 72;
+    var R = opt.R || (opt.mode === 'drop' ? 10 : opt.n === 3 ? 26 : 16), lat = cartLattice([[-R, R], [-R, R], [-R, R]], N, fn), i, mp = 0, mn = 0;
     for (i = 0; i < lat.val.length; i++) { if (lat.val[i] > mp) mp = lat.val[i]; if (-lat.val[i] > mn) mn = -lat.val[i]; }
     var ref = Math.max(mp, mn), level = frac * ref, empty = { positions: new Float32Array(0), indices: new Uint32Array(0) };
     var neg = new Float32Array(lat.val.length); for (i = 0; i < neg.length; i++) neg[i] = -lat.val[i];
